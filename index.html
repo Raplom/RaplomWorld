@@ -3,235 +3,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>タイ 地図</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <title>タイ移動履歴マップ</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
-      background: #f5f5f5;
-      color: #222;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background: #fff;
-      border-bottom: 1px solid #ddd;
-      padding: 10px 16px;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background: linear-gradient(160deg, #f5f0e8 0%, #e8dfd0 50%, #d9cfc0 100%);
+      min-height: 100vh;
       display: flex;
       align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      z-index: 1000;
+      justify-content: center;
+      padding: 20px;
     }
-    header h1 {
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: #333;
-      white-space: nowrap;
-    }
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      flex: 1;
-    }
-    label {
-      font-size: 0.85rem;
-      color: #555;
-    }
-    select {
-      padding: 5px 10px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 0.9rem;
-      background: #fff;
-      min-width: 100px;
-    }
-    .count {
-      font-size: 0.85rem;
-      color: #666;
-      margin-left: auto;
-    }
-    #map {
-      flex: 1;
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      max-width: 520px;
       width: 100%;
-      min-height: 0;
+      overflow: hidden;
     }
-    /* Popup */
-    .leaflet-popup-content {
-      margin: 10px 12px;
-      min-width: 200px;
-      max-width: 280px;
+    .header {
+      background: linear-gradient(135deg, #8b5a2b 0%, #a67c52 100%);
+      color: white;
+      padding: 28px 24px 22px;
+      text-align: center;
     }
-    .popup-title {
+    .header h1 {
+      font-size: 22px;
       font-weight: 600;
-      font-size: 1rem;
-      margin-bottom: 2px;
-      line-height: 1.3;
-    }
-    .popup-tname {
-      font-size: 0.85rem;
-      color: #555;
       margin-bottom: 6px;
+      letter-spacing: 0.02em;
     }
-    .popup-meta {
-      font-size: 0.8rem;
-      color: #777;
-      margin-bottom: 8px;
+    .header p {
+      font-size: 13px;
+      opacity: 0.9;
     }
-    .popup-des {
-      font-size: 0.85rem;
-      line-height: 1.45;
-      margin-bottom: 8px;
-      color: #333;
+    .menu {
+      padding: 20px 18px 24px;
     }
-    .popup-img {
+    .menu-item {
       display: block;
-      width: 100%;
-      max-height: 160px;
-      object-fit: cover;
-      border-radius: 4px;
-      margin-bottom: 6px;
-      background: #eee;
-    }
-    .popup-link {
-      font-size: 0.8rem;
-      color: #1a6ebb;
       text-decoration: none;
+      color: #333;
+      background: #faf8f5;
+      border: 1px solid #e8e0d5;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      transition: all 0.15s ease;
     }
-    .popup-link:hover { text-decoration: underline; }
-    /* Cluster */
-    .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
-      background-color: rgba(40, 120, 180, 0.55);
+    .menu-item:hover {
+      background: #f0ebe3;
+      border-color: #c9b8a0;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     }
-    .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
-      background-color: rgba(40, 120, 180, 0.85);
-      color: #fff;
+    .menu-item:last-child { margin-bottom: 0; }
+    .menu-item .title {
+      font-size: 16px;
       font-weight: 600;
+      color: #4a3728;
+      margin-bottom: 4px;
+    }
+    .menu-item .desc {
+      font-size: 12px;
+      color: #777;
+      line-height: 1.4;
+    }
+    .menu-item .badge {
+      display: inline-block;
+      font-size: 10px;
+      background: #e8d9c8;
+      color: #6b4c2a;
+      padding: 2px 7px;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+    .footer {
+      text-align: center;
+      padding: 0 18px 18px;
+      font-size: 11px;
+      color: #999;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>タイ 地図</h1>
-    <div class="controls">
-      <label for="yearSelect">年</label>
-      <select id="yearSelect">
-        <option value="all">すべて</option>
-      </select>
-      <label for="placeSelect">場所</label>
-      <select id="placeSelect">
-        <option value="all">すべて</option>
-      </select>
-      <span class="count" id="countLabel">—</span>
+  <div class="container">
+    <div class="header">
+      <h1>タイ移動履歴マップ</h1>
+      <p>寺院・像・対象を地図で探す</p>
     </div>
-  </header>
-  <div id="map"></div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <script>
-    const map = L.map('map', { zoomControl: true }).setView([15.5, 101], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom: 19
-    }).addTo(map);
-
-    const cluster = L.markerClusterGroup({
-      maxClusterRadius: 45,
-      spiderfyOnMaxZoom: true,
-      showCoverageOnHover: false
-    });
-    map.addLayer(cluster);
-
-    let allData = [];
-    let markersById = new Map();
-
-    function escapeHtml(s) {
-      if (!s) return '';
-      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    function makePopup(d) {
-      let html = `<div class="popup-title">${escapeHtml(d.name)}</div>`;
-      if (d.tname) html += `<div class="popup-tname">${escapeHtml(d.tname)}</div>`;
-      html += `<div class="popup-meta">${escapeHtml(d.date)} ／ ${escapeHtml(d.place)}</div>`;
-      if (d.des) html += `<div class="popup-des">${escapeHtml(d.des)}</div>`;
-      if (d.thumb) {
-        html += `<img class="popup-img" src="${escapeHtml(d.thumb)}" alt="" loading="lazy"
-                 onerror="this.style.display='none'">`;
-      }
-      if (d.full) {
-        const label = d.ext ? '写真を見る（外部）' : '写真を見る';
-        html += `<a class="popup-link" href="${escapeHtml(d.full)}" target="_blank" rel="noopener">${label}</a>`;
-      }
-      return html;
-    }
-
-    function updateMarkers() {
-      const yearVal = document.getElementById('yearSelect').value;
-      const placeVal = document.getElementById('placeSelect').value;
-
-      cluster.clearLayers();
-      let shown = 0;
-
-      for (const d of allData) {
-        if (yearVal !== 'all' && String(d.year) !== yearVal) continue;
-        if (placeVal !== 'all' && d.place !== placeVal) continue;
-
-        let marker = markersById.get(d.id);
-        if (!marker) {
-          marker = L.marker([d.lat, d.lon]);
-          marker.bindPopup(() => makePopup(d), { maxWidth: 300 });
-          markersById.set(d.id, marker);
-        }
-        cluster.addLayer(marker);
-        shown++;
-      }
-      document.getElementById('countLabel').textContent = shown.toLocaleString() + ' 件';
-    }
-
-    fetch('data.json')
-      .then(r => r.json())
-      .then(data => {
-        allData = data;
-
-        // years
-        const years = [...new Set(data.map(d => d.year))].sort((a,b) => b - a);
-        const yearSelect = document.getElementById('yearSelect');
-        years.forEach(y => {
-          const opt = document.createElement('option');
-          opt.value = y;
-          opt.textContent = y;
-          yearSelect.appendChild(opt);
-        });
-
-        // places (sorted by count)
-        const placeCount = {};
-        data.forEach(d => { placeCount[d.place] = (placeCount[d.place] || 0) + 1; });
-        const places = Object.keys(placeCount).sort((a,b) => placeCount[b] - placeCount[a]);
-        const placeSelect = document.getElementById('placeSelect');
-        places.forEach(p => {
-          const opt = document.createElement('option');
-          opt.value = p;
-          opt.textContent = `${p} (${placeCount[p]})`;
-          placeSelect.appendChild(opt);
-        });
-
-        yearSelect.addEventListener('change', updateMarkers);
-        placeSelect.addEventListener('change', updateMarkers);
-
-        updateMarkers();
-      })
-      .catch(err => {
-        document.getElementById('countLabel').textContent = 'データ読み込み失敗';
-        console.error(err);
-      });
-  </script>
+    <div class="menu">
+      <a class="menu-item" href="thailand_map.html">
+        <div class="title">全体マップ</div>
+        <div class="desc">全地点を表示。移動履歴の全体像を確認できます。</div>
+        <span class="badge">約4,180地点</span>
+      </a>
+      <a class="menu-item" href="statues_map.html">
+        <div class="title">像・対象マップ</div>
+        <div class="desc">涅槃仏・ガネーシャ・ヤック・座像・立像など、複数選択で絞り込み可能。県別フィルタもあり。</div>
+        <span class="badge">おすすめ</span>
+      </a>
+      <a class="menu-item" href="nirvana_map.html">
+        <div class="title">涅槃仏マップ</div>
+        <div class="desc">涅槃仏（ne）だけを抽出した専用マップ。</div>
+        <span class="badge">243地点</span>
+      </a>
+    </div>
+    <div class="footer">
+      データ：タイ移動履歴.xlsx ／ 基本データ.xlsx
+    </div>
+  </div>
 </body>
 </html>
