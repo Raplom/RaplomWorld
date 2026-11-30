@@ -135,9 +135,15 @@
       if (p.tname) html += '<div class="tname">' + escapeHtml(p.tname) + '</div>';
       html += '<div class="place">' + escapeHtml(p.place) + '</div>';
 
+<<<<<<< HEAD
       // Thumbnail: map/yyyy/thumbs/  /  Link: Google URL or map/yyyy/picture/
       if (p.image) {
         const yearFolder = p.year ? String(p.year) : (p.date ? p.date.substring(0,4) : 'unknown');
+=======
+      // Thumbnail: try local map/2026/thumbs/ first, then map/2026/picture/, fallback to link
+      if (p.image) {
+        const yearFolder = p.year ? String(p.year) : 'unknown';
+>>>>>>> 5ceddaad9da64d7a77a51c67006d4e2fe109395d
         const thumbSrc = 'map/' + yearFolder + '/thumbs/' + p.image;
         const fullSrc = 'map/' + yearFolder + '/picture/' + p.image;
         const href = p.link || fullSrc;
