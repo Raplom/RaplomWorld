@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タイ移動履歴マップ</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background: linear-gradient(160deg, #f5f0e8 0%, #e8dfd0 50%, #d9cfc0 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #8b5a2b 0%, #a67c52 100%);
+      color: white;
+      padding: 28px 24px 22px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .header p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .menu {
+      padding: 20px 18px 24px;
+    }
+    .menu-item {
+      display: block;
+      text-decoration: none;
+      color: #333;
+      background: #faf8f5;
+      border: 1px solid #e8e0d5;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      transition: all 0.15s ease;
+    }
+    .menu-item:hover {
+      background: #f0ebe3;
+      border-color: #c9b8a0;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .menu-item:last-child { margin-bottom: 0; }
+    .menu-item .title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #4a3728;
+      margin-bottom: 4px;
+    }
+    .menu-item .desc {
+      font-size: 12px;
+      color: #777;
+      line-height: 1.4;
+    }
+    .menu-item .badge {
+      display: inline-block;
+      font-size: 10px;
+      background: #e8d9c8;
+      color: #6b4c2a;
+      padding: 2px 7px;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+    .footer {
+      text-align: center;
+      padding: 0 18px 18px;
+      font-size: 11px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>タイ移動履歴マップ</h1>
+      <p>寺院・像・対象を地図で探す</p>
+    </div>
+    <div class="menu">
+      <a class="menu-item" href="thailand_map.html">
+        <div class="title">全体マップ</div>
+        <div class="desc">全地点を表示。移動履歴の全体像を確認できます。</div>
+        <span class="badge">約4,180地点</span>
+      </a>
+      <a class="menu-item" href="statues_map.html">
+        <div class="title">像・対象マップ</div>
+        <div class="desc">涅槃仏・ガネーシャ・ヤック・座像・立像など、複数選択で絞り込み可能。県別フィルタもあり。</div>
+        <span class="badge">おすすめ</span>
+      </a>
+      <a class="menu-item" href="nirvana_map.html">
+        <div class="title">涅槃仏マップ</div>
+        <div class="desc">涅槃仏（ne）だけを抽出した専用マップ。</div>
+        <span class="badge">243地点</span>
+      </a>
+    </div>
+    <div class="footer">
+      データ：タイ移動履歴.xlsx ／ 基本データ.xlsx
+    </div>
+  </div>
+</body>
+</html>
