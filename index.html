@@ -6,328 +6,238 @@
   <title>タイ移動カレンダー</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    html, body {
+      height: 100%;
       font-family: "Segoe UI", "Hiragino Sans", "Meiryo", sans-serif;
       background: #1a1a2e; color: #eee;
-      min-height: 100vh; padding: 24px 16px 40px;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 6px; }
-    .sub { color: #a0b4d0; font-size: 0.9rem; margin-bottom: 20px; }
-    .year-tabs {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-    .year-tab {
-      background: #233554; border: 1px solid #3a5a80; color: #cde;
-      padding: 8px 16px; border-radius: 8px; cursor: pointer;
-      font-size: 0.95rem;
+
+    /* 上段：タイトル + 年プルダウン */
+    #top {
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, #16213e, #0f3460);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+      z-index: 10;
     }
-    .year-tab:hover { background: #2d4a6f; }
-    .year-tab.active {
-      background: #e94560; border-color: #e94560; color: #fff;
+    #top h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      white-space: nowrap;
     }
-    .year-panel {
-      display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;
+    #top .sub {
+      font-size: 0.8rem;
+      color: #a0b4d0;
     }
+    #year-select {
+      margin-left: auto;
+      background: #233554;
+      border: 1px solid #3a5a80;
+      color: #eee;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #year-select:focus { outline: 2px solid #e94560; }
+
+    /* 下段：左カレンダー / 右プレビュー */
+    #main {
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+    }
+
+    #left {
+      flex: 0 0 300px;
+      overflow-y: auto;
+      padding: 14px 12px 24px;
+      border-right: 1px solid #2a3a5a;
+      background: #141b2d;
+    }
+    #left .hint {
+      font-size: 0.8rem;
+      color: #8899aa;
+      margin-bottom: 12px;
+    }
+
     .month-block {
       background: rgba(22, 33, 62, 0.95);
-      border-radius: 12px; padding: 14px 16px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
-      width: 280px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
     .month-title {
-      font-size: 1.05rem; font-weight: 600; margin-bottom: 10px; color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fff;
     }
     .month-title .count {
-      font-size: 0.8rem; color: #a0b4d0; font-weight: 400; margin-left: 6px;
+      font-size: 0.75rem;
+      color: #a0b4d0;
+      font-weight: 400;
+      margin-left: 6px;
     }
+
     table.cal {
-      width: 100%; border-collapse: collapse; table-layout: fixed;
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
     }
     table.cal th {
-      font-size: 0.72rem; color: #8899aa; font-weight: 500;
-      padding: 4px 0; text-align: center;
+      font-size: 0.7rem;
+      color: #8899aa;
+      font-weight: 500;
+      padding: 3px 0;
+      text-align: center;
     }
     table.cal th:first-child { color: #e94560; }
     table.cal th:last-child { color: #5b9bd5; }
     table.cal td {
-      text-align: center; padding: 3px; height: 32px;
-      font-size: 0.85rem; vertical-align: middle;
+      text-align: center;
+      padding: 2px;
+      height: 30px;
+      font-size: 0.82rem;
+      vertical-align: middle;
     }
     table.cal td.no-data { color: #556; }
-    table.cal td.has-data a {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 28px; height: 28px; border-radius: 50%;
-      background: #e94560; color: #fff; text-decoration: none;
-      font-weight: 600; font-size: 0.82rem;
+
+    .day-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #e94560;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
       transition: transform 0.12s, background 0.12s;
     }
-    table.cal td.has-data a:hover {
-      background: #ff6b81; transform: scale(1.12);
+    .day-btn:hover { background: #ff6b81; transform: scale(1.1); }
+    .day-btn.active {
+      background: #ffd166;
+      color: #1a1a2e;
+      transform: scale(1.1);
     }
-    .no-month { color: #889; padding: 20px; }
-    .footer {
-      margin-top: 36px; color: #667; font-size: 0.8rem; text-align: center;
+
+    #right {
+      flex: 1 1 auto;
+      position: relative;
+      background: #0f1520;
+      min-width: 0;
+    }
+    #right .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #667;
+      font-size: 1rem;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+    }
+    #day-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #1a1a2e;
+      display: none;
+    }
+    #day-frame.visible { display: block; }
+
+    .no-month { color: #889; padding: 12px; }
+
+    @media (max-width: 720px) {
+      #main { flex-direction: column; }
+      #left {
+        flex: 0 0 40%;
+        border-right: none;
+        border-bottom: 1px solid #2a3a5a;
+      }
+      #right { flex: 1 1 60%; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>タイ移動カレンダー</h1>
-    <div class="sub">データがある日をクリック → その日の地図へ　（全 34 日）</div>
-    <div class="year-tabs"><button class="year-tab active" data-year="1968">1968</button><button class="year-tab" data-year="1969">1969</button><button class="year-tab" data-year="1990">1990</button><button class="year-tab" data-year="1992">1992</button><button class="year-tab" data-year="1998">1998</button><button class="year-tab" data-year="2000">2000</button><button class="year-tab" data-year="2001">2001</button><button class="year-tab" data-year="2002">2002</button><button class="year-tab" data-year="2003">2003</button></div>
-    <div class="year-panel" id="year-1968">
-            <div class="month-block">
-              <div class="month-title">8月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="no-data">1</td><td class="no-data">2</td><td class="no-data">3</td></tr><tr><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td></tr><tr><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td></tr><tr><td class="no-data">18</td><td class="no-data">19</td><td class="has-data"><a href="map/1968/day_19680820.html">20</a></td><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td></tr><tr><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td><td class="no-data">31</td></tr>
-                </tbody>
-              </table>
-            </div></div><div class="year-panel" id="year-1969" style="display:none">
-            <div class="month-block">
-              <div class="month-title">4月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="has-data"><a href="map/1969/day_19690401.html">1</a></td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td></tr><tr><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td></tr><tr><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td></tr><tr><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td><td class="no-data">26</td></tr><tr><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="month-block">
-              <div class="month-title">7月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="has-data"><a href="map/1969/day_19690701.html">1</a></td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td></tr><tr><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td></tr><tr><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td></tr><tr><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td><td class="no-data">26</td></tr><tr><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td><td class="no-data">31</td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div></div><div class="year-panel" id="year-1990" style="display:none">
-            <div class="month-block">
-              <div class="month-title">3月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="no-data">1</td><td class="no-data">2</td><td class="no-data">3</td></tr><tr><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td></tr><tr><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td></tr><tr><td class="has-data"><a href="map/1990/day_19900318.html">18</a></td><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td></tr><tr><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td><td class="no-data">31</td></tr>
-                </tbody>
-              </table>
-            </div></div><div class="year-panel" id="year-1992" style="display:none">
-            <div class="month-block">
-              <div class="month-title">3月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="no-data">1</td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td></tr><tr><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td></tr><tr><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td></tr><tr><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td></tr><tr><td class="no-data">29</td><td class="has-data"><a href="map/1992/day_19920330.html">30</a></td><td class="no-data">31</td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div></div><div class="year-panel" id="year-1998" style="display:none">
-            <div class="month-block">
-              <div class="month-title">6月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="no-data">1</td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td></tr><tr><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td></tr><tr><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td><td class="no-data">20</td></tr><tr><td class="has-data"><a href="map/1998/day_19980621.html">21</a></td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td></tr><tr><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div></div><div class="year-panel" id="year-2000" style="display:none">
-            <div class="month-block">
-              <div class="month-title">7月 <span class="count">2日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has-data"><a href="map/2000/day_20000701.html">1</a></td></tr><tr><td class="no-data">2</td><td class="has-data"><a href="map/2000/day_20000703.html">3</a></td><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td></tr><tr><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td></tr><tr><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td></tr><tr><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td></tr><tr><td class="no-data">30</td><td class="no-data">31</td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div></div><div class="year-panel" id="year-2001" style="display:none">
-            <div class="month-block">
-              <div class="month-title">7月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="no-data">1</td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td></tr><tr><td class="has-data"><a href="map/2001/day_20010708.html">8</a></td><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td></tr><tr><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td></tr><tr><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td></tr><tr><td class="no-data">29</td><td class="no-data">30</td><td class="no-data">31</td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div></div><div class="year-panel" id="year-2002" style="display:none">
-            <div class="month-block">
-              <div class="month-title">5月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has-data"><a href="map/2002/day_20020501.html">1</a></td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td></tr><tr><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td></tr><tr><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td></tr><tr><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td></tr><tr><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td><td class="no-data">31</td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="month-block">
-              <div class="month-title">11月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="no-data">1</td><td class="no-data">2</td></tr><tr><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td></tr><tr><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td><td class="has-data"><a href="map/2002/day_20021116.html">16</a></td></tr><tr><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td></tr><tr><td class="no-data">24</td><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td></tr>
-                </tbody>
-              </table>
-            </div></div><div class="year-panel" id="year-2003" style="display:none">
-            <div class="month-block">
-              <div class="month-title">1月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has-data"><a href="map/2003/day_20030101.html">1</a></td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td></tr><tr><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td></tr><tr><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td></tr><tr><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td></tr><tr><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td><td class="no-data">31</td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="month-block">
-              <div class="month-title">3月 <span class="count">5日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="no-data">1</td></tr><tr><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td></tr><tr><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td></tr><tr><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td></tr><tr><td class="has-data"><a href="map/2003/day_20030323.html">23</a></td><td class="no-data">24</td><td class="no-data">25</td><td class="has-data"><a href="map/2003/day_20030326.html">26</a></td><td class="has-data"><a href="map/2003/day_20030327.html">27</a></td><td class="has-data"><a href="map/2003/day_20030328.html">28</a></td><td class="no-data">29</td></tr><tr><td class="has-data"><a href="map/2003/day_20030330.html">30</a></td><td class="no-data">31</td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="month-block">
-              <div class="month-title">4月 <span class="count">7日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="no-data">1</td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td></tr><tr><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td><td class="has-data"><a href="map/2003/day_20030409.html">9</a></td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td></tr><tr><td class="no-data">13</td><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="has-data"><a href="map/2003/day_20030417.html">17</a></td><td class="no-data">18</td><td class="no-data">19</td></tr><tr><td class="no-data">20</td><td class="has-data"><a href="map/2003/day_20030421.html">21</a></td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="has-data"><a href="map/2003/day_20030425.html">25</a></td><td class="has-data"><a href="map/2003/day_20030426.html">26</a></td></tr><tr><td class="has-data"><a href="map/2003/day_20030427.html">27</a></td><td class="no-data">28</td><td class="has-data"><a href="map/2003/day_20030429.html">29</a></td><td class="no-data">30</td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="month-block">
-              <div class="month-title">8月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="no-data">1</td><td class="no-data">2</td></tr><tr><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td></tr><tr><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td><td class="no-data">14</td><td class="has-data"><a href="map/2003/day_20030815.html">15</a></td><td class="no-data">16</td></tr><tr><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td></tr><tr><td class="no-data">24</td><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td></tr><tr><td class="no-data">31</td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="month-block">
-              <div class="month-title">9月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="no-data">1</td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td></tr><tr><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td></tr><tr><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td><td class="no-data">20</td></tr><tr><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td></tr><tr><td class="no-data">28</td><td class="no-data">29</td><td class="has-data"><a href="map/2003/day_20030930.html">30</a></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="month-block">
-              <div class="month-title">10月 <span class="count">7日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has-data"><a href="map/2003/day_20031001.html">1</a></td><td class="has-data"><a href="map/2003/day_20031002.html">2</a></td><td class="has-data"><a href="map/2003/day_20031003.html">3</a></td><td class="no-data">4</td></tr><tr><td class="no-data">5</td><td class="has-data"><a href="map/2003/day_20031006.html">6</a></td><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td><td class="has-data"><a href="map/2003/day_20031011.html">11</a></td></tr><tr><td class="has-data"><a href="map/2003/day_20031012.html">12</a></td><td class="has-data"><a href="map/2003/day_20031013.html">13</a></td><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td></tr><tr><td class="no-data">19</td><td class="no-data">20</td><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td><td class="no-data">24</td><td class="no-data">25</td></tr><tr><td class="no-data">26</td><td class="no-data">27</td><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td><td class="no-data">31</td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="month-block">
-              <div class="month-title">12月 <span class="count">1日</span></div>
-              <table class="cal">
-                <thead>
-                  <tr>
-                    <th>日</th><th>月</th><th>火</th><th>水</th>
-                    <th>木</th><th>金</th><th>土</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="empty"></td><td class="no-data">1</td><td class="no-data">2</td><td class="no-data">3</td><td class="no-data">4</td><td class="no-data">5</td><td class="no-data">6</td></tr><tr><td class="no-data">7</td><td class="no-data">8</td><td class="no-data">9</td><td class="no-data">10</td><td class="no-data">11</td><td class="no-data">12</td><td class="no-data">13</td></tr><tr><td class="no-data">14</td><td class="no-data">15</td><td class="no-data">16</td><td class="no-data">17</td><td class="no-data">18</td><td class="no-data">19</td><td class="no-data">20</td></tr><tr><td class="no-data">21</td><td class="no-data">22</td><td class="no-data">23</td><td class="has-data"><a href="map/2003/day_20031224.html">24</a></td><td class="no-data">25</td><td class="no-data">26</td><td class="no-data">27</td></tr><tr><td class="no-data">28</td><td class="no-data">29</td><td class="no-data">30</td><td class="no-data">31</td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr>
-                </tbody>
-              </table>
-            </div></div>
-    <div class="footer">make_calendar_menu.py で自動生成</div>
+  <div id="top">
+    <div>
+      <h1>タイ移動カレンダー</h1>
+      <div class="sub">全 34 日</div>
+    </div>
+    <label for="year-select" style="position:absolute;left:-9999px">年</label>
+    <select id="year-select">
+      <option value="1968" selected>1968年</option><option value="1969">1969年</option><option value="1990">1990年</option><option value="1992">1992年</option><option value="1998">1998年</option><option value="2000">2000年</option><option value="2001">2001年</option><option value="2002">2002年</option><option value="2003">2003年</option>
+    </select>
   </div>
+
+  <div id="main">
+    <div id="left">
+      <div class="hint">日付をクリック → 右に地図を表示</div>
+      <div id="calendar-area"></div>
+    </div>
+    <div id="right">
+      <div class="placeholder" id="placeholder">
+        左のカレンダーから日付を選んでください
+      </div>
+      <iframe id="day-frame" title="日ごとの地図"></iframe>
+    </div>
+  </div>
+
   <script>
-    document.querySelectorAll(".year-tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".year-tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const y = btn.dataset.year;
-        document.querySelectorAll(".year-panel").forEach(p => {
-          p.style.display = (p.id === "year-" + y) ? "" : "none";
+    const LINK_PREFIX = "map/";
+    const YEAR_CALENDARS = {"1968": "\n      <div class=\"month-block\">\n        <div class=\"month-title\">8月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"no-data\">1</td><td class=\"no-data\">2</td><td class=\"no-data\">3</td></tr><tr><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td></tr><tr><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td></tr><tr><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"1968\" data-month=\"8\" data-day=\"20\" data-file=\"19680820.html\">20</button></td><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td></tr><tr><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"no-data\">31</td></tr>\n          </tbody>\n        </table>\n      </div>", "1969": "\n      <div class=\"month-block\">\n        <div class=\"month-title\">4月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"1969\" data-month=\"4\" data-day=\"1\" data-file=\"19690401.html\">1</button></td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td></tr><tr><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td></tr><tr><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td></tr><tr><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"no-data\">26</td></tr><tr><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>\n\n      <div class=\"month-block\">\n        <div class=\"month-title\">7月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"1969\" data-month=\"7\" data-day=\"1\" data-file=\"19690701.html\">1</button></td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td></tr><tr><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td></tr><tr><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td></tr><tr><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"no-data\">26</td></tr><tr><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"no-data\">31</td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>", "1990": "\n      <div class=\"month-block\">\n        <div class=\"month-title\">3月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"no-data\">1</td><td class=\"no-data\">2</td><td class=\"no-data\">3</td></tr><tr><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td></tr><tr><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td></tr><tr><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"1990\" data-month=\"3\" data-day=\"18\" data-file=\"19900318.html\">18</button></td><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td></tr><tr><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"no-data\">31</td></tr>\n          </tbody>\n        </table>\n      </div>", "1992": "\n      <div class=\"month-block\">\n        <div class=\"month-title\">3月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"no-data\">1</td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td></tr><tr><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td></tr><tr><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td></tr><tr><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td></tr><tr><td class=\"no-data\">29</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"1992\" data-month=\"3\" data-day=\"30\" data-file=\"19920330.html\">30</button></td><td class=\"no-data\">31</td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>", "1998": "\n      <div class=\"month-block\">\n        <div class=\"month-title\">6月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"no-data\">1</td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td></tr><tr><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td></tr><tr><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"no-data\">20</td></tr><tr><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"1998\" data-month=\"6\" data-day=\"21\" data-file=\"19980621.html\">21</button></td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td></tr><tr><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>", "2000": "\n      <div class=\"month-block\">\n        <div class=\"month-title\">7月 <span class=\"count\">2日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2000\" data-month=\"7\" data-day=\"1\" data-file=\"20000701.html\">1</button></td></tr><tr><td class=\"no-data\">2</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2000\" data-month=\"7\" data-day=\"3\" data-file=\"20000703.html\">3</button></td><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td></tr><tr><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td></tr><tr><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td></tr><tr><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td></tr><tr><td class=\"no-data\">30</td><td class=\"no-data\">31</td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>", "2001": "\n      <div class=\"month-block\">\n        <div class=\"month-title\">7月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"no-data\">1</td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td></tr><tr><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2001\" data-month=\"7\" data-day=\"8\" data-file=\"20010708.html\">8</button></td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td></tr><tr><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td></tr><tr><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td></tr><tr><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"no-data\">31</td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>", "2002": "\n      <div class=\"month-block\">\n        <div class=\"month-title\">5月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2002\" data-month=\"5\" data-day=\"1\" data-file=\"20020501.html\">1</button></td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td></tr><tr><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td></tr><tr><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td></tr><tr><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td></tr><tr><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"no-data\">31</td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>\n\n      <div class=\"month-block\">\n        <div class=\"month-title\">11月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"no-data\">1</td><td class=\"no-data\">2</td></tr><tr><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td></tr><tr><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2002\" data-month=\"11\" data-day=\"16\" data-file=\"20021116.html\">16</button></td></tr><tr><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td></tr><tr><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td></tr>\n          </tbody>\n        </table>\n      </div>", "2003": "\n      <div class=\"month-block\">\n        <div class=\"month-title\">1月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"1\" data-day=\"1\" data-file=\"20030101.html\">1</button></td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td></tr><tr><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td></tr><tr><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td></tr><tr><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td></tr><tr><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"no-data\">31</td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>\n\n      <div class=\"month-block\">\n        <div class=\"month-title\">3月 <span class=\"count\">5日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"no-data\">1</td></tr><tr><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td></tr><tr><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td></tr><tr><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td></tr><tr><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"3\" data-day=\"23\" data-file=\"20030323.html\">23</button></td><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"3\" data-day=\"26\" data-file=\"20030326.html\">26</button></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"3\" data-day=\"27\" data-file=\"20030327.html\">27</button></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"3\" data-day=\"28\" data-file=\"20030328.html\">28</button></td><td class=\"no-data\">29</td></tr><tr><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"3\" data-day=\"30\" data-file=\"20030330.html\">30</button></td><td class=\"no-data\">31</td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>\n\n      <div class=\"month-block\">\n        <div class=\"month-title\">4月 <span class=\"count\">7日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"no-data\">1</td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td></tr><tr><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"4\" data-day=\"9\" data-file=\"20030409.html\">9</button></td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td></tr><tr><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"4\" data-day=\"17\" data-file=\"20030417.html\">17</button></td><td class=\"no-data\">18</td><td class=\"no-data\">19</td></tr><tr><td class=\"no-data\">20</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"4\" data-day=\"21\" data-file=\"20030421.html\">21</button></td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"4\" data-day=\"25\" data-file=\"20030425.html\">25</button></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"4\" data-day=\"26\" data-file=\"20030426.html\">26</button></td></tr><tr><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"4\" data-day=\"27\" data-file=\"20030427.html\">27</button></td><td class=\"no-data\">28</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"4\" data-day=\"29\" data-file=\"20030429.html\">29</button></td><td class=\"no-data\">30</td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>\n\n      <div class=\"month-block\">\n        <div class=\"month-title\">8月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"no-data\">1</td><td class=\"no-data\">2</td></tr><tr><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td></tr><tr><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td><td class=\"no-data\">14</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"8\" data-day=\"15\" data-file=\"20030815.html\">15</button></td><td class=\"no-data\">16</td></tr><tr><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td></tr><tr><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td></tr><tr><td class=\"no-data\">31</td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>\n\n      <div class=\"month-block\">\n        <div class=\"month-title\">9月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"no-data\">1</td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td></tr><tr><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td></tr><tr><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"no-data\">20</td></tr><tr><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td></tr><tr><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"9\" data-day=\"30\" data-file=\"20030930.html\">30</button></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>\n\n      <div class=\"month-block\">\n        <div class=\"month-title\">10月 <span class=\"count\">7日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"10\" data-day=\"1\" data-file=\"20031001.html\">1</button></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"10\" data-day=\"2\" data-file=\"20031002.html\">2</button></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"10\" data-day=\"3\" data-file=\"20031003.html\">3</button></td><td class=\"no-data\">4</td></tr><tr><td class=\"no-data\">5</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"10\" data-day=\"6\" data-file=\"20031006.html\">6</button></td><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"10\" data-day=\"11\" data-file=\"20031011.html\">11</button></td></tr><tr><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"10\" data-day=\"12\" data-file=\"20031012.html\">12</button></td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"10\" data-day=\"13\" data-file=\"20031013.html\">13</button></td><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td></tr><tr><td class=\"no-data\">19</td><td class=\"no-data\">20</td><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"no-data\">24</td><td class=\"no-data\">25</td></tr><tr><td class=\"no-data\">26</td><td class=\"no-data\">27</td><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"no-data\">31</td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>\n\n      <div class=\"month-block\">\n        <div class=\"month-title\">12月 <span class=\"count\">1日</span></div>\n        <table class=\"cal\">\n          <thead>\n            <tr>\n              <th>日</th><th>月</th><th>火</th><th>水</th>\n              <th>木</th><th>金</th><th>土</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr><td class=\"empty\"></td><td class=\"no-data\">1</td><td class=\"no-data\">2</td><td class=\"no-data\">3</td><td class=\"no-data\">4</td><td class=\"no-data\">5</td><td class=\"no-data\">6</td></tr><tr><td class=\"no-data\">7</td><td class=\"no-data\">8</td><td class=\"no-data\">9</td><td class=\"no-data\">10</td><td class=\"no-data\">11</td><td class=\"no-data\">12</td><td class=\"no-data\">13</td></tr><tr><td class=\"no-data\">14</td><td class=\"no-data\">15</td><td class=\"no-data\">16</td><td class=\"no-data\">17</td><td class=\"no-data\">18</td><td class=\"no-data\">19</td><td class=\"no-data\">20</td></tr><tr><td class=\"no-data\">21</td><td class=\"no-data\">22</td><td class=\"no-data\">23</td><td class=\"has-data\"><button type=\"button\" class=\"day-btn\" data-year=\"2003\" data-month=\"12\" data-day=\"24\" data-file=\"20031224.html\">24</button></td><td class=\"no-data\">25</td><td class=\"no-data\">26</td><td class=\"no-data\">27</td></tr><tr><td class=\"no-data\">28</td><td class=\"no-data\">29</td><td class=\"no-data\">30</td><td class=\"no-data\">31</td><td class=\"empty\"></td><td class=\"empty\"></td><td class=\"empty\"></td></tr>\n          </tbody>\n        </table>\n      </div>"};
+    const YEARS = [1968, 1969, 1990, 1992, 1998, 2000, 2001, 2002, 2003];
+
+    const yearSelect = document.getElementById("year-select");
+    const calendarArea = document.getElementById("calendar-area");
+    const frame = document.getElementById("day-frame");
+    const placeholder = document.getElementById("placeholder");
+
+    function showYear(year) {
+      const html = YEAR_CALENDARS[String(year)] || '<p class="no-month">データなし</p>';
+      calendarArea.innerHTML = html;
+      calendarArea.querySelectorAll(".day-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          calendarArea.querySelectorAll(".day-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const file = btn.dataset.file;
+          const y = btn.dataset.year;
+          const href = LINK_PREFIX + y + "/" + file;
+          frame.src = href;
+          frame.classList.add("visible");
+          placeholder.style.display = "none";
         });
       });
+    }
+
+    yearSelect.addEventListener("change", () => {
+      showYear(yearSelect.value);
+      frame.classList.remove("visible");
+      frame.src = "";
+      placeholder.style.display = "";
     });
+
+    if (YEARS.length) {
+      showYear(yearSelect.value || YEARS[0]);
+    }
   </script>
 </body>
 </html>
