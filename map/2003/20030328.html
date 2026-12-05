@@ -19,7 +19,6 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.4);
     }
     #header h1 { font-size: 1.2rem; font-weight: 600; }
-    #header .sub { font-size: 0.85rem; color: #a0b4d0; }
     .controls { margin-left: auto; display: flex; gap: 8px; }
     .btn {
       background: #233554; border: 1px solid #3a5a80; color: #cde;
@@ -27,7 +26,6 @@
     }
     .btn:hover { background: #2d4a6f; }
     .btn.active { background: #e94560; border-color: #e94560; color: #fff; }
-    .btn a { color: inherit; text-decoration: none; }
     #map { flex: 1; width: 100%; }
     .side-panel {
       position: absolute; top: 64px; right: 12px; width: 268px;
@@ -35,9 +33,12 @@
       background: rgba(22, 33, 62, 0.96); border-radius: 12px; padding: 14px;
       z-index: 1000; box-shadow: 0 4px 18px rgba(0,0,0,0.5);
     }
-    .side-panel .date {
-      font-size: 1.05rem; font-weight: 600; color: #fff;
+    .side-panel .summary {
+      font-size: 0.95rem; font-weight: 600; color: #fff;
       margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2a3a5a;
+    }
+    .side-panel .summary .gpx-note {
+      color: #a0b4d0; font-weight: 400; font-size: 0.85rem;
     }
     .place-item {
       display: flex; flex-direction: column; gap: 6px;
@@ -75,22 +76,21 @@
   <div id="header">
     <div>
       <h1>2003年3月28日 の移動</h1>
-      <div class="sub">10地点 · GPXなし</div>
     </div>
     <div class="controls">
-      <button class="btn"><a href="../../index.html">メニュー</a></button>
       <button class="btn active" id="btnLine">ルート線</button>
       <button class="btn" id="btnFit">全体表示</button>
     </div>
   </div>
   <div id="map"></div>
   <div class="side-panel">
-    <div class="date">2003年3月28日</div>
+    <div class="summary">10地点 <span class="gpx-note">· GPXなし</span></div>
     <div id="place-list"></div>
   </div>
   <script>
     const points = [{"lat": 17.029166, "lng": 99.699459, "time": "09:22", "place": "スコータイ", "name": "Wat Phra Phai Luang", "tname": "โบราณสถานวัดพระพายหลวง", "des": "", "image": "03032812.jpg", "link": "https://photos.app.goo.gl/vXgwftzPWEkjtTZx5", "item": "", "icon_file": "iseki.png", "year": 2003}, {"lat": 17.026841, "lng": 99.693186, "time": "09:34", "place": "スコータイ", "name": "Wat Sri Chum", "tname": "วัดศรีชุม", "des": "", "image": "03032821.jpg", "link": "https://photos.app.goo.gl/Exie1TA1cXMhdLXj7", "item": "", "icon_file": "iseki.png", "year": 2003}, {"lat": 17.023121, "lng": 99.675302, "time": "09:58", "place": "スコータイ", "name": "Wat Saphan Hin", "tname": "โบราณสถานวัดสะพานหิน", "des": "", "image": "03032831.jpg", "link": "https://photos.app.goo.gl/b8sYNrhZXZqkyibx7", "item": "", "icon_file": "iseki.png", "year": 2003}, {"lat": 16.99792, "lng": 99.70711, "time": "10:39", "place": "スコータイ", "name": "Wat Chetuphon", "tname": "วัดเชตุพน", "des": "", "image": "03032838.jpg", "link": "https://photos.app.goo.gl/ip6H5QHQeS8L9YSx5", "item": "", "icon_file": "iseki.png", "year": 2003}, {"lat": 17.016878, "lng": 99.7037, "time": "16:24", "place": "スコータイ", "name": "Wat Mahathat", "tname": "วัดมหาธาตุ", "des": "", "image": "03032850.jpg", "link": "https://photos.app.goo.gl/WXdrFCyWrxZmX2Gn6", "item": "", "icon_file": "iseki.png", "year": 2003}, {"lat": 17.013825, "lng": 99.702271, "time": "16:40", "place": "スコータイ", "name": "Wat Sri Sawai", "tname": "วัดศรีสวาย", "des": "", "image": "03032853.jpg", "link": "https://photos.app.goo.gl/ZQi2A4Hmb2V12j9h6", "item": "", "icon_file": "iseki.png", "year": 2003}, {"lat": 17.016357, "lng": 99.700016, "time": "17:03", "place": "スコータイ", "name": "Wat Traphang Ngoen", "tname": "วัดตระพังเงิน", "des": "", "image": "03032861.jpg", "link": "https://photos.app.goo.gl/oGgZENtD9y2GnYMS7", "item": "", "icon_file": "iseki.png", "year": 2003}, {"lat": 17.019725, "lng": 99.701425, "time": "17:10", "place": "スコータイ", "name": "Wat Sa-Sri", "tname": "วัดสระศรี", "des": "", "image": "03032866.jpg", "link": "https://photos.app.goo.gl/S684WpQzf2Wyskkh8", "item": "", "icon_file": "iseki.png", "year": 2003}, {"lat": 17.01869, "lng": 99.704193, "time": "17:22", "place": "スコータイ", "name": "Wat Chana Songkhram", "tname": "วัดชนะสงคราม", "des": "", "image": "03032873.jpg", "link": "https://photos.app.goo.gl/MB8F1t51kffXvABW6", "item": "", "icon_file": "iseki.png", "year": 2003}, {"lat": 17.019956, "lng": 99.704679, "time": "17:25", "place": "スコータイ", "name": "Monument of King Ramkhamhaeng the Great", "tname": "พระบรมราชานุสาวรีย์พ่อขุนรามคำแหงมหาราช", "des": "", "image": "03032878.jpg", "link": "https://photos.app.goo.gl/u2ryFuSPVDpD43yG6", "item": "", "icon_file": "monument.png", "year": 2003}];
     const gpxTrack = [];
+    const DEPARTURE_ICON = "start.png";
     const ICON_BASE = "../../icon/";
     const MAP_BASE  = "../";
 
@@ -101,6 +101,7 @@
 
     let routeLine = null;
     let markers = [];
+    let departureMarker = null;
 
     function makeIcon(iconFile) {
       const url = iconFile ? (ICON_BASE + iconFile) : (ICON_BASE + "other.png");
@@ -116,11 +117,18 @@
       markers.forEach(m => map.removeLayer(m));
       markers = [];
       if (routeLine) map.removeLayer(routeLine);
+      if (departureMarker) map.removeLayer(departureMarker);
 
       if (gpxTrack && gpxTrack.length > 1) {
         routeLine = L.polyline(gpxTrack, {
           color: "#e94560", weight: 4, opacity: 0.8, lineJoin: "round"
         }).addTo(map);
+
+        // GPX開始点 = 出発地（Icon No.58）
+        const start = gpxTrack[0];
+        departureMarker = L.marker(start, { icon: makeIcon(DEPARTURE_ICON) });
+        departureMarker.bindPopup('<div class="popup-name">出発地</div>');
+        departureMarker.addTo(map);
       }
 
       pts.forEach((p, i) => {
@@ -147,6 +155,7 @@
 
       const all = [];
       if (routeLine) all.push(routeLine);
+      if (departureMarker) all.push(departureMarker);
       markers.forEach(m => all.push(m));
       if (all.length) {
         map.fitBounds(L.featureGroup(all).getBounds(), { padding: [40, 40] });
@@ -184,14 +193,17 @@
       this.classList.toggle("active");
       if (this.classList.contains("active")) {
         if (routeLine) map.addLayer(routeLine);
+        if (departureMarker) map.addLayer(departureMarker);
       } else {
         if (routeLine) map.removeLayer(routeLine);
+        if (departureMarker) map.removeLayer(departureMarker);
       }
     });
 
     document.getElementById("btnFit").addEventListener("click", () => {
       const all = [];
       if (routeLine) all.push(routeLine);
+      if (departureMarker) all.push(departureMarker);
       markers.forEach(m => all.push(m));
       if (all.length) {
         map.fitBounds(L.featureGroup(all).getBounds(), { padding: [40, 40] });

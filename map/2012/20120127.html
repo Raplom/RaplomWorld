@@ -19,7 +19,6 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.4);
     }
     #header h1 { font-size: 1.2rem; font-weight: 600; }
-    #header .sub { font-size: 0.85rem; color: #a0b4d0; }
     .controls { margin-left: auto; display: flex; gap: 8px; }
     .btn {
       background: #233554; border: 1px solid #3a5a80; color: #cde;
@@ -27,7 +26,6 @@
     }
     .btn:hover { background: #2d4a6f; }
     .btn.active { background: #e94560; border-color: #e94560; color: #fff; }
-    .btn a { color: inherit; text-decoration: none; }
     #map { flex: 1; width: 100%; }
     .side-panel {
       position: absolute; top: 64px; right: 12px; width: 268px;
@@ -35,9 +33,12 @@
       background: rgba(22, 33, 62, 0.96); border-radius: 12px; padding: 14px;
       z-index: 1000; box-shadow: 0 4px 18px rgba(0,0,0,0.5);
     }
-    .side-panel .date {
-      font-size: 1.05rem; font-weight: 600; color: #fff;
+    .side-panel .summary {
+      font-size: 0.95rem; font-weight: 600; color: #fff;
       margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2a3a5a;
+    }
+    .side-panel .summary .gpx-note {
+      color: #a0b4d0; font-weight: 400; font-size: 0.85rem;
     }
     .place-item {
       display: flex; flex-direction: column; gap: 6px;
@@ -75,22 +76,21 @@
   <div id="header">
     <div>
       <h1>2012年1月27日 の移動</h1>
-      <div class="sub">1地点</div>
     </div>
     <div class="controls">
-      <button class="btn"><a href="../../index.html">メニュー</a></button>
       <button class="btn active" id="btnLine">ルート線</button>
       <button class="btn" id="btnFit">全体表示</button>
     </div>
   </div>
   <div id="map"></div>
   <div class="side-panel">
-    <div class="date">2012年1月27日</div>
+    <div class="summary">1地点 <span class="gpx-note">· GPXあり</span></div>
     <div id="place-list"></div>
   </div>
   <script>
     const points = [{"lat": 7.79954, "lng": 99.548991, "time": "09:09", "place": "トラン", "name": "Wat Khiri Wihan", "tname": "วัดคีรีวิหาร", "des": "", "image": "120127021.jpg", "link": "https://photos.app.goo.gl/EsFZAAxFb5mxkFFw6", "item": "ne,cat", "icon_file": "tera.png", "year": 2012}];
     const gpxTrack = [[7.5723117, 99.6127083], [7.57231, 99.612715], [7.5723083, 99.6127233], [7.5723117, 99.6127167], [7.5723133, 99.612715], [7.5722783, 99.6127333], [7.5722467, 99.612705], [7.5722767, 99.6127183], [7.572315, 99.61261], [7.572435, 99.6126033], [7.573325, 99.61244], [7.57435, 99.612085], [7.5749717, 99.6118467], [7.5762183, 99.6107633], [7.57718, 99.6105983], [7.5793733, 99.6093183], [7.5800383, 99.60888], [7.5812817, 99.6082967], [7.5810367, 99.60769], [7.5800533, 99.6067617], [7.5787333, 99.6054517], [7.57771, 99.6039767], [7.5774817, 99.6035733], [7.5774783, 99.60356], [7.5777783, 99.6031483], [7.578915, 99.60266], [7.5787283, 99.601895], [7.5788567, 99.6011933], [7.5796933, 99.60085], [7.58059, 99.5992533], [7.5812767, 99.5984], [7.58184, 99.5968117], [7.5818283, 99.5946167], [7.5818617, 99.5929117], [7.5819083, 99.591125], [7.582265, 99.588905], [7.58243, 99.58869], [7.5822833, 99.58873], [7.5828, 99.5884217], [7.584915, 99.5890967], [7.5875767, 99.5899017], [7.58983, 99.5904633], [7.5929783, 99.590625], [7.5947633, 99.58929], [7.80361, 99.5898033], [7.8033917, 99.5877267], [7.80306, 99.585195], [7.80268, 99.5823283], [7.8021567, 99.5804867], [7.8015717, 99.5776183], [7.8013433, 99.5744183], [7.8005017, 99.57114], [7.799455, 99.5679033], [7.7989217, 99.56486], [7.7981267, 99.562995], [7.797395, 99.5616067], [7.797485, 99.5601183], [7.7977833, 99.5582267], [7.798565, 99.5554483], [7.79914, 99.5540833], [7.799525, 99.5525833], [7.7998917, 99.5514533], [7.800425, 99.5491517], [7.8003467, 99.5489533], [7.80007, 99.5489067], [7.7998367, 99.5489467]];
+    const DEPARTURE_ICON = "start.png";
     const ICON_BASE = "../../icon/";
     const MAP_BASE  = "../";
 
@@ -101,6 +101,7 @@
 
     let routeLine = null;
     let markers = [];
+    let departureMarker = null;
 
     function makeIcon(iconFile) {
       const url = iconFile ? (ICON_BASE + iconFile) : (ICON_BASE + "other.png");
@@ -116,11 +117,18 @@
       markers.forEach(m => map.removeLayer(m));
       markers = [];
       if (routeLine) map.removeLayer(routeLine);
+      if (departureMarker) map.removeLayer(departureMarker);
 
       if (gpxTrack && gpxTrack.length > 1) {
         routeLine = L.polyline(gpxTrack, {
           color: "#e94560", weight: 4, opacity: 0.8, lineJoin: "round"
         }).addTo(map);
+
+        // GPX開始点 = 出発地（Icon No.58）
+        const start = gpxTrack[0];
+        departureMarker = L.marker(start, { icon: makeIcon(DEPARTURE_ICON) });
+        departureMarker.bindPopup('<div class="popup-name">出発地</div>');
+        departureMarker.addTo(map);
       }
 
       pts.forEach((p, i) => {
@@ -147,6 +155,7 @@
 
       const all = [];
       if (routeLine) all.push(routeLine);
+      if (departureMarker) all.push(departureMarker);
       markers.forEach(m => all.push(m));
       if (all.length) {
         map.fitBounds(L.featureGroup(all).getBounds(), { padding: [40, 40] });
@@ -184,14 +193,17 @@
       this.classList.toggle("active");
       if (this.classList.contains("active")) {
         if (routeLine) map.addLayer(routeLine);
+        if (departureMarker) map.addLayer(departureMarker);
       } else {
         if (routeLine) map.removeLayer(routeLine);
+        if (departureMarker) map.removeLayer(departureMarker);
       }
     });
 
     document.getElementById("btnFit").addEventListener("click", () => {
       const all = [];
       if (routeLine) all.push(routeLine);
+      if (departureMarker) all.push(departureMarker);
       markers.forEach(m => all.push(m));
       if (all.length) {
         map.fitBounds(L.featureGroup(all).getBounds(), { padding: [40, 40] });

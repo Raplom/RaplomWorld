@@ -19,7 +19,6 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.4);
     }
     #header h1 { font-size: 1.2rem; font-weight: 600; }
-    #header .sub { font-size: 0.85rem; color: #a0b4d0; }
     .controls { margin-left: auto; display: flex; gap: 8px; }
     .btn {
       background: #233554; border: 1px solid #3a5a80; color: #cde;
@@ -27,7 +26,6 @@
     }
     .btn:hover { background: #2d4a6f; }
     .btn.active { background: #e94560; border-color: #e94560; color: #fff; }
-    .btn a { color: inherit; text-decoration: none; }
     #map { flex: 1; width: 100%; }
     .side-panel {
       position: absolute; top: 64px; right: 12px; width: 268px;
@@ -35,9 +33,12 @@
       background: rgba(22, 33, 62, 0.96); border-radius: 12px; padding: 14px;
       z-index: 1000; box-shadow: 0 4px 18px rgba(0,0,0,0.5);
     }
-    .side-panel .date {
-      font-size: 1.05rem; font-weight: 600; color: #fff;
+    .side-panel .summary {
+      font-size: 0.95rem; font-weight: 600; color: #fff;
       margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2a3a5a;
+    }
+    .side-panel .summary .gpx-note {
+      color: #a0b4d0; font-weight: 400; font-size: 0.85rem;
     }
     .place-item {
       display: flex; flex-direction: column; gap: 6px;
@@ -75,22 +76,21 @@
   <div id="header">
     <div>
       <h1>2006年4月1日 の移動</h1>
-      <div class="sub">8地点 · GPXなし</div>
     </div>
     <div class="controls">
-      <button class="btn"><a href="../../index.html">メニュー</a></button>
       <button class="btn active" id="btnLine">ルート線</button>
       <button class="btn" id="btnFit">全体表示</button>
     </div>
   </div>
   <div id="map"></div>
   <div class="side-panel">
-    <div class="date">2006年4月1日</div>
+    <div class="summary">8地点 <span class="gpx-note">· GPXなし</span></div>
     <div id="place-list"></div>
   </div>
   <script>
-    const points = [{"lat": 12.567329, "lng": 99.954675, "time": "11:38", "place": "パチュアップキリカン", "name": "Hua Hin Station", "tname": "", "des": "", "image": "06040117.jpg", "link": "https://photos.app.goo.gl/VGLUGfCuFcvkEkPK7", "item": "", "icon_file": "station.png", "year": 2006}, {"lat": 12.567915, "lng": 99.956757, "time": "11:50", "place": "パチュアップキリカン", "name": "Phon King Phet", "tname": "", "des": "ポ-ン・キングピッチ像 ： タイ人初のボクシング世界チャンピオン", "image": "06040121.jpg", "link": "06040121.jpg", "item": "sai", "icon_file": "sai.png", "year": 2006}, {"lat": 12.570353, "lng": 99.957245, "time": "12:02", "place": "パチュアップキリカン", "name": "Clock Tower", "tname": "หอนาฬิกา", "des": "", "image": "06040127.jpg", "link": "06040127.jpg", "item": "", "icon_file": "clock.png", "year": 2006}, {"lat": 13.530851, "lng": 99.823687, "time": "15:52", "place": "ラチャブリ", "name": "Ratchaburi Station", "tname": "", "des": "", "image": "06040134.jpg", "link": "06040134.jpg", "item": "", "icon_file": "station.png", "year": 2006}, {"lat": 13.531054, "lng": 99.818312, "time": "16:05", "place": "ラチャブリ", "name": "Clock Tower", "tname": "หอนาฬิกา", "des": "", "image": "06040142.jpg", "link": "06040142.jpg", "item": "", "icon_file": "clock.png", "year": 2006}, {"lat": 13.54416, "lng": 99.824787, "time": "17:02", "place": "ラチャブリ", "name": "Lak Muang", "tname": "", "des": "", "image": "06040148.jpg", "link": "06040148.jpg", "item": "", "icon_file": "lakmuang.png", "year": 2006}, {"lat": 13.541036, "lng": 99.824181, "time": "17:11", "place": "ラチャブリ", "name": "Thanarat Bridge", "tname": "", "des": "チュラルンコン橋", "image": "06040152.jpg", "link": "06040152.jpg", "item": "", "icon_file": "starr.png", "year": 2006}, {"lat": 13.540129, "lng": 99.82432, "time": "17:12", "place": "ラチャブリ", "name": "Monument", "tname": "", "des": "ラチャブリ・ゲームの物か？", "image": "06040153.jpg", "link": "06040153.jpg", "item": "", "icon_file": "monument.png", "year": 2006}];
+    const points = [{"lat": 12.567329, "lng": 99.954675, "time": "11:38", "place": "パチュアップキリカン", "name": "Hua Hin Station", "tname": "", "des": "", "image": "06040117.jpg", "link": "https://photos.app.goo.gl/VGLUGfCuFcvkEkPK7", "item": "", "icon_file": "station.png", "year": 2006}, {"lat": 12.567915, "lng": 99.956757, "time": "11:50", "place": "パチュアップキリカン", "name": "Phon King Phet", "tname": "", "des": "ポ-ン・キングピッチ像 ： タイ人初のボクシング世界チャンピオン", "image": "06040121.jpg", "link": "06040121.jpg", "item": "sai", "icon_file": "monument.png", "year": 2006}, {"lat": 12.570353, "lng": 99.957245, "time": "12:02", "place": "パチュアップキリカン", "name": "Clock Tower", "tname": "หอนาฬิกา", "des": "", "image": "06040127.jpg", "link": "06040127.jpg", "item": "", "icon_file": "clock.png", "year": 2006}, {"lat": 13.530851, "lng": 99.823687, "time": "15:52", "place": "ラチャブリ", "name": "Ratchaburi Station", "tname": "", "des": "", "image": "06040134.jpg", "link": "06040134.jpg", "item": "", "icon_file": "station.png", "year": 2006}, {"lat": 13.531054, "lng": 99.818312, "time": "16:05", "place": "ラチャブリ", "name": "Clock Tower", "tname": "หอนาฬิกา", "des": "", "image": "06040142.jpg", "link": "06040142.jpg", "item": "", "icon_file": "clock.png", "year": 2006}, {"lat": 13.54416, "lng": 99.824787, "time": "17:02", "place": "ラチャブリ", "name": "Lak Muang", "tname": "", "des": "", "image": "06040148.jpg", "link": "06040148.jpg", "item": "", "icon_file": "lakmuang.png", "year": 2006}, {"lat": 13.541036, "lng": 99.824181, "time": "17:11", "place": "ラチャブリ", "name": "Thanarat Bridge", "tname": "", "des": "チュラルンコン橋", "image": "06040152.jpg", "link": "06040152.jpg", "item": "", "icon_file": "starr.png", "year": 2006}, {"lat": 13.540129, "lng": 99.82432, "time": "17:12", "place": "ラチャブリ", "name": "Monument", "tname": "", "des": "ラチャブリ・ゲームの物か？", "image": "06040153.jpg", "link": "06040153.jpg", "item": "", "icon_file": "monument.png", "year": 2006}];
     const gpxTrack = [];
+    const DEPARTURE_ICON = "start.png";
     const ICON_BASE = "../../icon/";
     const MAP_BASE  = "../";
 
@@ -101,6 +101,7 @@
 
     let routeLine = null;
     let markers = [];
+    let departureMarker = null;
 
     function makeIcon(iconFile) {
       const url = iconFile ? (ICON_BASE + iconFile) : (ICON_BASE + "other.png");
@@ -116,11 +117,18 @@
       markers.forEach(m => map.removeLayer(m));
       markers = [];
       if (routeLine) map.removeLayer(routeLine);
+      if (departureMarker) map.removeLayer(departureMarker);
 
       if (gpxTrack && gpxTrack.length > 1) {
         routeLine = L.polyline(gpxTrack, {
           color: "#e94560", weight: 4, opacity: 0.8, lineJoin: "round"
         }).addTo(map);
+
+        // GPX開始点 = 出発地（Icon No.58）
+        const start = gpxTrack[0];
+        departureMarker = L.marker(start, { icon: makeIcon(DEPARTURE_ICON) });
+        departureMarker.bindPopup('<div class="popup-name">出発地</div>');
+        departureMarker.addTo(map);
       }
 
       pts.forEach((p, i) => {
@@ -147,6 +155,7 @@
 
       const all = [];
       if (routeLine) all.push(routeLine);
+      if (departureMarker) all.push(departureMarker);
       markers.forEach(m => all.push(m));
       if (all.length) {
         map.fitBounds(L.featureGroup(all).getBounds(), { padding: [40, 40] });
@@ -184,14 +193,17 @@
       this.classList.toggle("active");
       if (this.classList.contains("active")) {
         if (routeLine) map.addLayer(routeLine);
+        if (departureMarker) map.addLayer(departureMarker);
       } else {
         if (routeLine) map.removeLayer(routeLine);
+        if (departureMarker) map.removeLayer(departureMarker);
       }
     });
 
     document.getElementById("btnFit").addEventListener("click", () => {
       const all = [];
       if (routeLine) all.push(routeLine);
+      if (departureMarker) all.push(departureMarker);
       markers.forEach(m => all.push(m));
       if (all.length) {
         map.fitBounds(L.featureGroup(all).getBounds(), { padding: [40, 40] });

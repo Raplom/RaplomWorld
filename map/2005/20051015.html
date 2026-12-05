@@ -19,7 +19,6 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.4);
     }
     #header h1 { font-size: 1.2rem; font-weight: 600; }
-    #header .sub { font-size: 0.85rem; color: #a0b4d0; }
     .controls { margin-left: auto; display: flex; gap: 8px; }
     .btn {
       background: #233554; border: 1px solid #3a5a80; color: #cde;
@@ -27,7 +26,6 @@
     }
     .btn:hover { background: #2d4a6f; }
     .btn.active { background: #e94560; border-color: #e94560; color: #fff; }
-    .btn a { color: inherit; text-decoration: none; }
     #map { flex: 1; width: 100%; }
     .side-panel {
       position: absolute; top: 64px; right: 12px; width: 268px;
@@ -35,9 +33,12 @@
       background: rgba(22, 33, 62, 0.96); border-radius: 12px; padding: 14px;
       z-index: 1000; box-shadow: 0 4px 18px rgba(0,0,0,0.5);
     }
-    .side-panel .date {
-      font-size: 1.05rem; font-weight: 600; color: #fff;
+    .side-panel .summary {
+      font-size: 0.95rem; font-weight: 600; color: #fff;
       margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2a3a5a;
+    }
+    .side-panel .summary .gpx-note {
+      color: #a0b4d0; font-weight: 400; font-size: 0.85rem;
     }
     .place-item {
       display: flex; flex-direction: column; gap: 6px;
@@ -75,22 +76,21 @@
   <div id="header">
     <div>
       <h1>2005年10月15日 の移動</h1>
-      <div class="sub">8地点 · GPXなし</div>
     </div>
     <div class="controls">
-      <button class="btn"><a href="../../index.html">メニュー</a></button>
       <button class="btn active" id="btnLine">ルート線</button>
       <button class="btn" id="btnFit">全体表示</button>
     </div>
   </div>
   <div id="map"></div>
   <div class="side-panel">
-    <div class="date">2005年10月15日</div>
+    <div class="summary">8地点 <span class="gpx-note">· GPXなし</span></div>
     <div id="place-list"></div>
   </div>
   <script>
-    const points = [{"lat": 14.033028, "lng": 99.526455, "time": "06:56", "place": "カンチャナブリ", "name": "Kanchanaburi Station", "tname": "", "des": "", "image": "051015004.jpg", "link": "051015004.jpg", "item": "", "icon_file": "station.png", "year": 2005}, {"lat": 14.031576, "lng": 99.527121, "time": "06:56", "place": "カンチャナブリ", "name": "Road signs", "tname": "", "des": "道路標識", "image": "051015003.jpg", "link": "051015003.jpg", "item": "", "icon_file": "hyoushiki.png", "year": 2005}, {"lat": 13.756565, "lng": 100.494905, "time": "13:31", "place": "バンコク", "name": "Phra Mae Thorani", "tname": "อนุสาวรีย์พระแม่ธรณีบีบมวยผม", "des": "母なる大地の女神像、サナーム・ルアンにやってくる人々のための水飲み場として、ラーマ５世王妃の手によって建てられました。　メー・トラニは瞑想中のブッダが魔物に襲われたときに地中から現れ、自分の髪を振り絞って洪水を起こし、魔物を流してブッダを守ったとされています。　水道局のシンボルマークになっています。", "image": "051015062.jpg", "link": "051015062.jpg", "item": "mt", "icon_file": "mt.png", "year": 2005}, {"lat": 13.749161, "lng": 100.497329, "time": "14:02", "place": "バンコク", "name": "Wat Ratchabopit", "tname": "วัดราชบพิธสถิตมหาสีมารามราชวรวิหาร", "des": "第一級王室仏教寺院", "image": "051015088.jpg", "link": "https://goo.gl/photos/3tj2gxRUkzgdFrVu5", "item": "", "icon_file": "tera.png", "year": 2005}, {"lat": 13.751078, "lng": 100.501084, "time": "14:36", "place": "バンコク", "name": "Wat Suthat", "tname": "วัดสุทัศนเทพวรารามราชวรมหาวิหาร", "des": "第一級王室仏教寺院 1807年に着工、当時この寺院はワット・マハースッターワートと名付けられたが、一般には大仏の寺院という意味でワット・プラヤイ、ワット・プラトーまた、寺の北にあるジャイアント・スイング（サオチンチャー）にちなんでワット・サオチンチャー とも呼ばれた、その後ラーマ3世の時代に現在の名称、ワット・スタットテープワララームに改められた。この名称はヒンドゥー教の天国のインドラのすむ町を表す、地獄壁画あり。", "image": "051015133.jpg", "link": "https://goo.gl/photos/MEz49VbSxFKD2LZ17", "item": "", "icon_file": "tera.png", "year": 2005}, {"lat": 13.751813, "lng": 100.501285, "time": "14:49", "place": "バンコク", "name": "Giant Swing", "tname": "เสาชิงช้า", "des": "ラーマ１世の命により1784年に建造された総チーク材造りによる全高21メートルの大ブランコ、かっては旧暦の２月にヒンズー教の神への奉納として，バラモン僧が乗った大ブランコを揺する儀式が行われていましたが， 墜死する僧が後を絶たなかったことから，1935年にラーマ７世が儀式の禁止を命じたため現在この儀式は行われていません、なお現在のものは２００７年（ウロ覚え）に再建されたもの。", "image": "051015152.jpg", "link": "051015152.jpg", "item": "", "icon_file": "starr.png", "year": 2005}, {"lat": 13.751453, "lng": 100.501857, "time": "14:54", "place": "バンコク", "name": "Vishnu Temple", "tname": "พระวิษณุนารายณ์", "des": "", "image": "051015157.jpg", "link": "051015157.jpg", "item": "", "icon_file": "inori.png", "year": 2005}, {"lat": 13.755593, "lng": 100.504542, "time": "16:35", "place": "バンコク", "name": "Royal Pavilion", "tname": "ลานพลับพลามหาเจษฎาบดินทร์", "des": "", "image": "051015193.jpg", "link": "051015193.jpg", "item": "", "icon_file": "starr.png", "year": 2005}];
+    const points = [{"lat": 14.033028, "lng": 99.526455, "time": "06:56", "place": "カンチャナブリ", "name": "Kanchanaburi Station", "tname": "", "des": "", "image": "051015004.jpg", "link": "051015004.jpg", "item": "", "icon_file": "station.png", "year": 2005}, {"lat": 14.031576, "lng": 99.527121, "time": "06:56", "place": "カンチャナブリ", "name": "Road signs", "tname": "", "des": "道路標識", "image": "051015003.jpg", "link": "051015003.jpg", "item": "", "icon_file": "hyoushiki.png", "year": 2005}, {"lat": 13.756565, "lng": 100.494905, "time": "13:31", "place": "バンコク", "name": "Phra Mae Thorani", "tname": "อนุสาวรีย์พระแม่ธรณีบีบมวยผม", "des": "母なる大地の女神像、サナーム・ルアンにやってくる人々のための水飲み場として、ラーマ５世王妃の手によって建てられました。　メー・トラニは瞑想中のブッダが魔物に襲われたときに地中から現れ、自分の髪を振り絞って洪水を起こし、魔物を流してブッダを守ったとされています。　水道局のシンボルマークになっています。", "image": "051015062.jpg", "link": "051015062.jpg", "item": "mt", "icon_file": "inori.png", "year": 2005}, {"lat": 13.749161, "lng": 100.497329, "time": "14:02", "place": "バンコク", "name": "Wat Ratchabopit", "tname": "วัดราชบพิธสถิตมหาสีมารามราชวรวิหาร", "des": "第一級王室仏教寺院", "image": "051015088.jpg", "link": "https://goo.gl/photos/3tj2gxRUkzgdFrVu5", "item": "", "icon_file": "tera.png", "year": 2005}, {"lat": 13.751078, "lng": 100.501084, "time": "14:36", "place": "バンコク", "name": "Wat Suthat", "tname": "วัดสุทัศนเทพวรารามราชวรมหาวิหาร", "des": "第一級王室仏教寺院 1807年に着工、当時この寺院はワット・マハースッターワートと名付けられたが、一般には大仏の寺院という意味でワット・プラヤイ、ワット・プラトーまた、寺の北にあるジャイアント・スイング（サオチンチャー）にちなんでワット・サオチンチャー とも呼ばれた、その後ラーマ3世の時代に現在の名称、ワット・スタットテープワララームに改められた。この名称はヒンドゥー教の天国のインドラのすむ町を表す、地獄壁画あり。", "image": "051015133.jpg", "link": "https://goo.gl/photos/MEz49VbSxFKD2LZ17", "item": "", "icon_file": "tera.png", "year": 2005}, {"lat": 13.751813, "lng": 100.501285, "time": "14:49", "place": "バンコク", "name": "Giant Swing", "tname": "เสาชิงช้า", "des": "ラーマ１世の命により1784年に建造された総チーク材造りによる全高21メートルの大ブランコ、かっては旧暦の２月にヒンズー教の神への奉納として，バラモン僧が乗った大ブランコを揺する儀式が行われていましたが， 墜死する僧が後を絶たなかったことから，1935年にラーマ７世が儀式の禁止を命じたため現在この儀式は行われていません、なお現在のものは２００７年（ウロ覚え）に再建されたもの。", "image": "051015152.jpg", "link": "051015152.jpg", "item": "", "icon_file": "starr.png", "year": 2005}, {"lat": 13.751453, "lng": 100.501857, "time": "14:54", "place": "バンコク", "name": "Vishnu Temple", "tname": "พระวิษณุนารายณ์", "des": "", "image": "051015157.jpg", "link": "051015157.jpg", "item": "", "icon_file": "inori.png", "year": 2005}, {"lat": 13.755593, "lng": 100.504542, "time": "16:35", "place": "バンコク", "name": "Royal Pavilion", "tname": "ลานพลับพลามหาเจษฎาบดินทร์", "des": "", "image": "051015193.jpg", "link": "051015193.jpg", "item": "", "icon_file": "starr.png", "year": 2005}];
     const gpxTrack = [];
+    const DEPARTURE_ICON = "start.png";
     const ICON_BASE = "../../icon/";
     const MAP_BASE  = "../";
 
@@ -101,6 +101,7 @@
 
     let routeLine = null;
     let markers = [];
+    let departureMarker = null;
 
     function makeIcon(iconFile) {
       const url = iconFile ? (ICON_BASE + iconFile) : (ICON_BASE + "other.png");
@@ -116,11 +117,18 @@
       markers.forEach(m => map.removeLayer(m));
       markers = [];
       if (routeLine) map.removeLayer(routeLine);
+      if (departureMarker) map.removeLayer(departureMarker);
 
       if (gpxTrack && gpxTrack.length > 1) {
         routeLine = L.polyline(gpxTrack, {
           color: "#e94560", weight: 4, opacity: 0.8, lineJoin: "round"
         }).addTo(map);
+
+        // GPX開始点 = 出発地（Icon No.58）
+        const start = gpxTrack[0];
+        departureMarker = L.marker(start, { icon: makeIcon(DEPARTURE_ICON) });
+        departureMarker.bindPopup('<div class="popup-name">出発地</div>');
+        departureMarker.addTo(map);
       }
 
       pts.forEach((p, i) => {
@@ -147,6 +155,7 @@
 
       const all = [];
       if (routeLine) all.push(routeLine);
+      if (departureMarker) all.push(departureMarker);
       markers.forEach(m => all.push(m));
       if (all.length) {
         map.fitBounds(L.featureGroup(all).getBounds(), { padding: [40, 40] });
@@ -184,14 +193,17 @@
       this.classList.toggle("active");
       if (this.classList.contains("active")) {
         if (routeLine) map.addLayer(routeLine);
+        if (departureMarker) map.addLayer(departureMarker);
       } else {
         if (routeLine) map.removeLayer(routeLine);
+        if (departureMarker) map.removeLayer(departureMarker);
       }
     });
 
     document.getElementById("btnFit").addEventListener("click", () => {
       const all = [];
       if (routeLine) all.push(routeLine);
+      if (departureMarker) all.push(departureMarker);
       markers.forEach(m => all.push(m));
       if (all.length) {
         map.fitBounds(L.featureGroup(all).getBounds(), { padding: [40, 40] });
