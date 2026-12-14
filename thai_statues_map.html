@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タイの像マップ | Thai Statues Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      background: #0f1419;
+      color: #e7e9ea;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: linear-gradient(135deg, #1a2332 0%, #0d3b2e 100%);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid #2f3336;
+      flex-wrap: wrap;
+      z-index: 1000;
+    }
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f0b429;
+      white-space: nowrap;
+    }
+    header h1 span { color: #8b98a5; font-weight: 400; font-size: 0.85rem; }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      flex: 1;
+    }
+    select, input[type="search"] {
+      background: #1e2732;
+      color: #e7e9ea;
+      border: 1px solid #38444d;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.9rem;
+      min-width: 140px;
+    }
+    select:focus, input:focus { outline: none; border-color: #f0b429; }
+    .stats {
+      font-size: 0.85rem;
+      color: #8b98a5;
+      white-space: nowrap;
+    }
+    .stats strong { color: #f0b429; }
+    #map {
+      flex: 1;
+      width: 100%;
+      background: #15202b;
+    }
+    .legend {
+      position: absolute;
+      bottom: 24px;
+      right: 12px;
+      background: rgba(15, 20, 25, 0.92);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #38444d;
+      font-size: 0.8rem;
+      z-index: 1000;
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+      cursor: pointer;
+    }
+    .legend-item:hover { color: #f0b429; }
+    .dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.3);
+    }
+    .leaflet-popup-content-wrapper {
+      background: #1e2732;
+      color: #e7e9ea;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+    .leaflet-popup-tip { background: #1e2732; }
+    .leaflet-popup-content { margin: 12px 16px; min-width: 220px; }
+    .popup-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f0b429;
+      margin-bottom: 4px;
+    }
+    .popup-tname {
+      font-size: 0.9rem;
+      color: #8b98a5;
+      margin-bottom: 8px;
+    }
+    .popup-meta {
+      font-size: 0.8rem;
+      color: #a0aec0;
+      margin-bottom: 6px;
+    }
+    .popup-type {
+      display: inline-block;
+      background: #2d3748;
+      color: #f0b429;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-right: 6px;
+    }
+    .popup-des {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin-top: 8px;
+      color: #cbd5e0;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+    .popup-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: #63b3ed;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+    .popup-link:hover { text-decoration: underline; }
+    .badge-unvisited {
+      background: #742a2a;
+      color: #feb2b2;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+    .filter-btn {
+      background: #2d3748;
+      border: 1px solid #4a5568;
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active {
+      background: #f0b429;
+      color: #1a202c;
+      border-color: #f0b429;
+      font-weight: 600;
+    }
+    .filter-btn:hover { border-color: #f0b429; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>タイの像マップ <span>Thai Statues</span></h1>
+    <div class="controls">
+      <select id="typeFilter">
+        <option value="">すべての種類</option>
+      </select>
+      <select id="placeFilter">
+        <option value="">すべての県</option>
+      </select>
+      <button class="filter-btn active" id="btnAll" data-v="all">すべて</button>
+      <button class="filter-btn" id="btnVisited" data-v="1">訪問済</button>
+      <button class="filter-btn" id="btnUnvisited" data-v="0">未訪問</button>
+      <input type="search" id="searchBox" placeholder="名称・説明を検索...">
+    </div>
+    <div class="stats" id="stats">読み込み中...</div>
+  </header>
+  <div id="map"></div>
+  <div class="legend" id="legend"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script>
+    // Color palette for major types
+    const TYPE_COLORS = {
+      '座像': '#f6ad55',
+      '立像': '#68d391',
+      '涅槃仏': '#63b3ed',
+      '高僧像': '#b794f4',
+      '動物像': '#fc8181',
+      'ガネーシャ': '#f687b3',
+      'ナーガ・コブラ 他': '#4fd1c5',
+      'ナーガ仏': '#38b2ac',
+      '布袋・サンガッジイ': '#faf089',
+      '王様': '#ed8936',
+      'エラワン': '#9f7aea',
+      'ラーフ': '#e53e3e',
+      'コンクリ像': '#a0aec0',
+      'ブラフマー': '#d69e2e',
+      'ヤック': '#c53030',
+      '珍・物・他': '#718096'
+    };
+    const DEFAULT_COLOR = '#a0aec0';
+
+    function getColor(type) {
+      return TYPE_COLORS[type] || DEFAULT_COLOR;
+    }
+
+    // Map setup
+    const map = L.map('map', {
+      center: [13.75, 100.5],
+      zoom: 6,
+      zoomControl: true
+    });
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    let allData = [];
+    let markers = L.markerClusterGroup({
+      maxClusterRadius: 50,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      disableClusteringAtZoom: 14
+    });
+    map.addLayer(markers);
+
+    let currentVisitFilter = 'all';
+
+    function createIcon(type, visited) {
+      const color = getColor(type);
+      const opacity = visited ? 1 : 0.55;
+      const border = visited ? '2px solid #fff' : '2px dashed #feb2b2';
+      return L.divIcon({
+        className: '',
+        html: `<div style="
+          width:16px;height:16px;border-radius:50%;
+          background:${color};opacity:${opacity};
+          border:${border};
+          box-shadow:0 0 4px rgba(0,0,0,0.6);
+        "></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+      });
+    }
+
+    function makePopup(d) {
+      const typeBadge = `<span class="popup-type">${d.type}</span>`;
+      const visitBadge = d.v ? '' : '<span class="badge-unvisited">未訪問</span>';
+      const dateStr = d.date ? `📅 ${d.date}` : '';
+      const link = d.url ? `<a class="popup-link" href="${d.url}" target="_blank" rel="noopener">Google Photos / Maps →</a>` : '';
+      return `
+        <div class="popup-title">${d.name}</div>
+        ${d.tname ? `<div class="popup-tname">${d.tname}</div>` : ''}
+        <div class="popup-meta">
+          ${typeBadge}${visitBadge}<br>
+          📍 ${d.place || '—'} ${dateStr}
+        </div>
+        ${d.des ? `<div class="popup-des">${d.des}</div>` : ''}
+        ${link}
+      `;
+    }
+
+    function renderMarkers(data) {
+      markers.clearLayers();
+      const bounds = [];
+      data.forEach(d => {
+        const m = L.marker([d.lat, d.lng], {
+          icon: createIcon(d.type, d.v)
+        });
+        m.bindPopup(makePopup(d), { maxWidth: 320 });
+        markers.addLayer(m);
+        bounds.push([d.lat, d.lng]);
+      });
+      document.getElementById('stats').innerHTML =
+        `表示: <strong>${data.length}</strong> / ${allData.length} 件`;
+    }
+
+    function applyFilters() {
+      const typeVal = document.getElementById('typeFilter').value;
+      const placeVal = document.getElementById('placeFilter').value;
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+
+      let filtered = allData.filter(d => {
+        if (currentVisitFilter !== 'all' && String(d.v) !== currentVisitFilter) return false;
+        if (typeVal && d.type !== typeVal) return false;
+        if (placeVal && d.place !== placeVal) return false;
+        if (q) {
+          const hay = (d.name + ' ' + d.tname + ' ' + d.des + ' ' + d.place + ' ' + d.type).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      renderMarkers(filtered);
+    }
+
+    // Load data
+    fetch('statues.json')
+      .then(r => r.json())
+      .then(data => {
+        allData = data;
+
+        // Populate type filter
+        const typeCount = {};
+        data.forEach(d => { typeCount[d.type] = (typeCount[d.type] || 0) + 1; });
+        const typeSel = document.getElementById('typeFilter');
+        Object.entries(typeCount)
+          .sort((a, b) => b[1] - a[1])
+          .forEach(([t, c]) => {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = `${t} (${c})`;
+            typeSel.appendChild(opt);
+          });
+
+        // Populate place filter
+        const placeCount = {};
+        data.forEach(d => { if (d.place) placeCount[d.place] = (placeCount[d.place] || 0) + 1; });
+        const placeSel = document.getElementById('placeFilter');
+        Object.entries(placeCount)
+          .sort((a, b) => b[1] - a[1])
+          .forEach(([p, c]) => {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = `${p} (${c})`;
+            placeSel.appendChild(opt);
+          });
+
+        // Legend (top types)
+        const legend = document.getElementById('legend');
+        legend.innerHTML = '<div style="font-weight:600;margin-bottom:6px;color:#f0b429;">主な種類</div>';
+        Object.entries(typeCount)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 12)
+          .forEach(([t, c]) => {
+            const div = document.createElement('div');
+            div.className = 'legend-item';
+            div.innerHTML = `<span class="dot" style="background:${getColor(t)}"></span>${t} <span style="color:#718096">(${c})</span>`;
+            div.onclick = () => {
+              document.getElementById('typeFilter').value = t;
+              applyFilters();
+            };
+            legend.appendChild(div);
+          });
+
+        // Initial render
+        applyFilters();
+      })
+      .catch(err => {
+        document.getElementById('stats').textContent = 'データ読み込み失敗: ' + err;
+        console.error(err);
+      });
+
+    // Event listeners
+    document.getElementById('typeFilter').addEventListener('change', applyFilters);
+    document.getElementById('placeFilter').addEventListener('change', applyFilters);
+    document.getElementById('searchBox').addEventListener('input', applyFilters);
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentVisitFilter = btn.dataset.v;
+        applyFilters();
+      });
+    });
+  </script>
+</body>
+</html>
