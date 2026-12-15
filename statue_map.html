@@ -111,7 +111,16 @@
       box-shadow: 0 8px 32px rgba(0,0,0,0.5);
     }
     .leaflet-popup-tip { background: #1e2732; }
-    .leaflet-popup-content { margin: 12px 14px; min-width: 230px; }
+    .leaflet-popup-content { margin: 12px 14px; min-width: 240px; max-width: 300px; }
+    .popup-thumb {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #15202b;
+      display: block;
+    }
     .popup-title {
       font-size: 1.05rem;
       font-weight: 700;
@@ -189,7 +198,6 @@
       white-space: nowrap;
     }
     .menu-btn:hover { border-color: #f0b429; color: #f0b429; }
-    /* custom icon style */
     .statue-icon {
       background: transparent !important;
       border: none !important;
@@ -230,10 +238,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script>
-    // ============================================================
     // タイ・像 アイコン対応表（基本データ.xlsx「タイ・像」シート準拠）
-    // item → icon Name / 日本語名
-    // ============================================================
     const ITEM_MAP = {
       king: { icon: 'king.png', label: '王様' },
       ta:   { icon: 'ta.png',   label: '立像' },
@@ -274,7 +279,6 @@
       sp:   { icon: 'sp.png',   label: '珍・物・他' }
     };
 
-    // フォールバック色（アイコンが無い場合）
     const TYPE_COLORS = {
       '座像': '#f6ad55', '立像': '#68d391', '涅槃仏': '#63b3ed',
       '高僧像': '#b794f4', '動物像': '#fc8181', 'ガネーシャ': '#f687b3',
@@ -290,7 +294,17 @@
       return TYPE_COLORS[type] || DEFAULT_COLOR;
     }
 
-    // Map setup
+    // サムネイルパス
+    // map/yyyy/thumbs/ファイル名 → 失敗したら map/yyyy/picture/ファイル名
+    function getThumbPaths(d) {
+      if (!d.image || !d.year) return [];
+      const file = d.image;
+      return [
+        'map/' + d.year + '/thumbs/' + file,
+        'map/' + d.year + '/picture/' + file
+      ];
+    }
+
     const map = L.map('map', {
       center: [13.75, 100.5],
       zoom: 6,
@@ -312,7 +326,7 @@
     map.addLayer(markers);
 
     let currentVisitFilter = 'all';
-    const iconCache = {};  // item → L.Icon
+    const iconCache = {};
 
     function getIcon(item, visited) {
       const key = item + (visited ? '_v' : '_u');
@@ -327,24 +341,18 @@
           popupAnchor: [0, -14],
           className: 'statue-icon' + (visited ? '' : ' unvisited')
         });
-        // 画像が存在しない場合のフォールバックは onerror で対応しにくいので、
-        // 事前に存在する前提。無ければ色付き丸にフォールバックする簡易版。
         iconCache[key] = icon;
         return icon;
       }
 
-      // フォールバック：色付き丸
-      const color = getColor(ITEM_MAP[item]?.label || item);
+      const color = getColor(ITEM_MAP[item] ? ITEM_MAP[item].label : item);
       const opacity = visited ? 1 : 0.55;
       const border = visited ? '2px solid #fff' : '2px dashed #feb2b2';
       const divIcon = L.divIcon({
         className: '',
-        html: `<div style="
-          width:16px;height:16px;border-radius:50%;
-          background:${color};opacity:${opacity};
-          border:${border};
-          box-shadow:0 0 4px rgba(0,0,0,0.6);
-        "></div>`,
+        html: '<div style="width:16px;height:16px;border-radius:50%;background:' + color +
+              ';opacity:' + opacity + ';border:' + border +
+              ';box-shadow:0 0 4px rgba(0,0,0,0.6);"></div>',
         iconSize: [16, 16],
         iconAnchor: [8, 8]
       });
@@ -353,28 +361,36 @@
     }
 
     function makePopup(d) {
-      const typeLabel = d.type || (ITEM_MAP[d.item]?.label) || d.item || '—';
-      const typeBadge = `<span class="popup-type">${typeLabel}</span>`;
+      const typeLabel = d.type || (ITEM_MAP[d.item] && ITEM_MAP[d.item].label) || d.item || '—';
+      const typeBadge = '<span class="popup-type">' + typeLabel + '</span>';
       const visitBadge = d.v ? '' : '<span class="badge-unvisited">未訪問</span>';
-      const dateStr = d.date ? `📅 ${d.date}` : '';
+      const dateStr = d.date ? '📅 ' + d.date : '';
       const link = d.url
-        ? `<a class="popup-link" href="${d.url}" target="_blank" rel="noopener">Google Photos / Maps →</a>`
+        ? '<a class="popup-link" href="' + d.url + '" target="_blank" rel="noopener">Google Photos / Maps →</a>'
         : '';
-      return `
-        <div class="popup-title">${d.name || '（名称なし）'}</div>
-        ${d.tname ? `<div class="popup-tname">${d.tname}</div>` : ''}
-        <div class="popup-meta">
-          ${typeBadge}${visitBadge}<br>
-          📍 ${d.place || '—'} ${dateStr}
-        </div>
-        ${d.des ? `<div class="popup-des">${d.des}</div>` : ''}
-        ${link}
-      `;
+
+      const paths = getThumbPaths(d);
+      let thumbHtml = '';
+      if (paths.length) {
+        const path0 = paths[0];
+        const path1 = paths[1] || '';
+        thumbHtml = '<img class="popup-thumb" src="' + path0 + '" alt=""' +
+          ' onerror="this.onerror=null;' +
+          (path1 ? "this.src='" + path1 + "';" : "this.style.display='none';") + '">';
+      }
+
+      return thumbHtml +
+        '<div class="popup-title">' + (d.name || '（名称なし）') + '</div>' +
+        (d.tname ? '<div class="popup-tname">' + d.tname + '</div>' : '') +
+        '<div class="popup-meta">' + typeBadge + visitBadge + '<br>📍 ' +
+        (d.place || '—') + ' ' + dateStr + '</div>' +
+        (d.des ? '<div class="popup-des">' + d.des + '</div>' : '') +
+        link;
     }
 
     function renderMarkers(data) {
       markers.clearLayers();
-      data.forEach(d => {
+      data.forEach(function(d) {
         if (!d.lat || !d.lng) return;
         const m = L.marker([d.lat, d.lng], {
           icon: getIcon(d.item, d.v)
@@ -383,7 +399,7 @@
         markers.addLayer(m);
       });
       document.getElementById('stats').innerHTML =
-        `表示: <strong>${data.length}</strong> / ${allData.length} 件`;
+        '表示: <strong>' + data.length + '</strong> / ' + allData.length + ' 件';
     }
 
     function applyFilters() {
@@ -391,7 +407,7 @@
       const placeVal = document.getElementById('placeFilter').value;
       const q = document.getElementById('searchBox').value.trim().toLowerCase();
 
-      const filtered = allData.filter(d => {
+      const filtered = allData.filter(function(d) {
         if (currentVisitFilter !== 'all' && String(d.v) !== currentVisitFilter) return false;
         if (typeVal && d.type !== typeVal && d.item !== typeVal) return false;
         if (placeVal && d.place !== placeVal) return false;
@@ -411,63 +427,61 @@
       renderMarkers(filtered);
     }
 
-    // Load data
     fetch('statues.json')
-      .then(r => r.json())
-      .then(data => {
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
         allData = data;
 
-        // type filter（type または item で集計）
         const typeCount = {};
-        data.forEach(d => {
-          const t = d.type || ITEM_MAP[d.item]?.label || d.item || 'その他';
+        data.forEach(function(d) {
+          const t = d.type || (ITEM_MAP[d.item] && ITEM_MAP[d.item].label) || d.item || 'その他';
           typeCount[t] = (typeCount[t] || 0) + 1;
         });
         const typeSel = document.getElementById('typeFilter');
         Object.entries(typeCount)
-          .sort((a, b) => b[1] - a[1])
-          .forEach(([t, c]) => {
+          .sort(function(a, b) { return b[1] - a[1]; })
+          .forEach(function(entry) {
             const opt = document.createElement('option');
-            opt.value = t;
-            opt.textContent = `${t} (${c})`;
+            opt.value = entry[0];
+            opt.textContent = entry[0] + ' (' + entry[1] + ')';
             typeSel.appendChild(opt);
           });
 
-        // place filter
         const placeCount = {};
-        data.forEach(d => {
+        data.forEach(function(d) {
           if (d.place) placeCount[d.place] = (placeCount[d.place] || 0) + 1;
         });
         const placeSel = document.getElementById('placeFilter');
         Object.entries(placeCount)
-          .sort((a, b) => b[1] - a[1])
-          .forEach(([p, c]) => {
+          .sort(function(a, b) { return b[1] - a[1]; })
+          .forEach(function(entry) {
             const opt = document.createElement('option');
-            opt.value = p;
-            opt.textContent = `${p} (${c})`;
+            opt.value = entry[0];
+            opt.textContent = entry[0] + ' (' + entry[1] + ')';
             placeSel.appendChild(opt);
           });
 
-        // Legend（上位種類＋アイコン表示）
         const legend = document.getElementById('legend');
         legend.innerHTML = '<div class="legend-title">主な種類</div>';
         Object.entries(typeCount)
-          .sort((a, b) => b[1] - a[1])
+          .sort(function(a, b) { return b[1] - a[1]; })
           .slice(0, 14)
-          .forEach(([t, c]) => {
-            // type から item を逆引き
+          .forEach(function(entry) {
+            const t = entry[0], c = entry[1];
             let iconFile = null;
-            for (const [k, v] of Object.entries(ITEM_MAP)) {
-              if (v.label === t) { iconFile = v.icon; break; }
+            for (const k in ITEM_MAP) {
+              if (ITEM_MAP[k].label === t) { iconFile = ITEM_MAP[k].icon; break; }
             }
             const div = document.createElement('div');
             div.className = 'legend-item';
             if (iconFile) {
-              div.innerHTML = `<img src="icon/${iconFile}" alt="" onerror="this.style.display='none'">${t} <span style="color:#718096">(${c})</span>`;
+              div.innerHTML = '<img src="icon/' + iconFile + '" alt="" onerror="this.style.display=\'none\'">' +
+                t + ' <span style="color:#718096">(' + c + ')</span>';
             } else {
-              div.innerHTML = `<span class="dot" style="background:${getColor(t)}"></span>${t} <span style="color:#718096">(${c})</span>`;
+              div.innerHTML = '<span class="dot" style="background:' + getColor(t) + '"></span>' +
+                t + ' <span style="color:#718096">(' + c + ')</span>';
             }
-            div.onclick = () => {
+            div.onclick = function() {
               document.getElementById('typeFilter').value = t;
               applyFilters();
             };
@@ -476,19 +490,18 @@
 
         applyFilters();
       })
-      .catch(err => {
+      .catch(function(err) {
         document.getElementById('stats').textContent = 'データ読み込み失敗: ' + err;
         console.error(err);
       });
 
-    // Event listeners
     document.getElementById('typeFilter').addEventListener('change', applyFilters);
     document.getElementById('placeFilter').addEventListener('change', applyFilters);
     document.getElementById('searchBox').addEventListener('input', applyFilters);
 
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.filter-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
         btn.classList.add('active');
         currentVisitFilter = btn.dataset.v;
         applyFilters();
