@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タイの像マップ</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; }
+    #map { height: 100%; width: 100%; }
+    .menu-btn {
+      position: absolute; top: 12px; right: 12px; z-index: 1100;
+      background: white; border: 1px solid #ccc; border-radius: 8px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600;
+      color: #4a3728; text-decoration: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .menu-btn:hover { background: #f5f0e8; }
+    .control-panel {
+      position: absolute; top: 10px; left: 10px; z-index: 1000;
+      background: white; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+      width: 310px; max-height: calc(100vh - 20px); overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .panel-header {
+      padding: 12px 14px 8px; border-bottom: 1px solid #eee; background: #f8f5f0;
+    }
+    .panel-header h3 { font-size: 15px; margin-bottom: 4px; }
+    .panel-header .count { font-size: 12px; color: #666; }
+    .panel-body { padding: 10px 14px; overflow-y: auto; flex: 1; }
+    .section { margin-bottom: 12px; }
+    .section-title {
+      font-size: 12px; font-weight: bold; color: #555; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .section-title button {
+      font-size: 11px; padding: 2px 6px; border: 1px solid #ccc; border-radius: 4px;
+      background: #f0f0f0; cursor: pointer;
+    }
+    .section-title button:hover { background: #e0e0e0; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 4px; max-height: 130px; overflow-y: auto; }
+    .chip {
+      font-size: 11px; padding: 3px 8px; border-radius: 12px;
+      background: #f0f0f0; border: 1px solid #ddd; cursor: pointer; user-select: none;
+    }
+    .chip:hover { background: #e8e0d0; }
+    .chip.selected { background: #2a6a8a; color: white; border-color: #1a4a6a; }
+    .chip.type.selected { background: #c45c26; border-color: #a04820; }
+    .chip.visit.selected { background: #2f855a; border-color: #276749; }
+    .chip.visit.unvisited.selected { background: #c53030; border-color: #9b2c2c; }
+    .search-box {
+      width: 100%; padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px;
+      font-size: 13px; margin-bottom: 4px;
+    }
+    .popup-content { max-width: 280px; font-size: 13px; line-height: 1.4; }
+    .popup-center { text-align: center; margin-bottom: 8px; }
+    .popup-center .name { font-weight: bold; font-size: 15px; }
+    .popup-center .tname { font-size: 12px; color: #555; margin-top: 2px; }
+    .popup-center .place { font-size: 12px; color: #666; margin-top: 4px; }
+    .popup-center .date { font-size: 12px; color: #333; margin-top: 6px; }
+    .popup-type {
+      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px;
+      background: #edf2f7; color: #2a6a8a; margin-top: 4px;
+    }
+    .popup-unvisited {
+      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px;
+      background: #fed7d7; color: #9b2c2c; margin-left: 4px;
+    }
+    .popup-thumb {
+      width: 240px; max-height: 180px; object-fit: cover; margin: 8px auto; display: block;
+      border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.2); cursor: pointer;
+    }
+    .popup-thumb-placeholder {
+      width: 240px; height: 100px; margin: 8px auto;
+      background: #f0e6d8; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      color: #6b4c2a; font-size: 12px; text-decoration: none; border: 1px solid #d4b896;
+    }
+    .popup-des {
+      text-align: left; margin: 8px 0; padding: 6px 8px;
+      background: #f7f7f7; border-radius: 4px; font-size: 12px; max-height: 90px; overflow-y: auto;
+    }
+    .popup-gps { text-align: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid #ddd; font-size: 11px; }
+    .popup-gps a { color: #1a73e8; text-decoration: none; }
+    .leaflet-popup-content { margin: 10px 12px; }
+    .marker-icon {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      background: #2a6a8a center/cover no-repeat;
+    }
+    .marker-icon.unvisited {
+      border-style: dashed; border-color: #e53e3e; opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <a class="menu-btn" href="index.html">☰ メニュー</a>
+  <div id="map"></div>
+  <div class="control-panel">
+    <div class="panel-header">
+      <h3>タイの像マップ</h3>
+      <div class="count" id="count">読み込み中...</div>
+    </div>
+    <div class="panel-body">
+      <div class="section">
+        <input type="search" class="search-box" id="searchBox" placeholder="名称・説明を検索...">
+      </div>
+      <div class="section">
+        <div class="section-title">
+          <span>訪問状態</span>
+        </div>
+        <div class="chip-list" id="visitList">
+          <span class="chip visit selected" data-v="all">すべて</span>
+          <span class="chip visit" data-v="1">訪問済</span>
+          <span class="chip visit unvisited" data-v="0">未訪問</span>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">
+          <span>像の種類（複数可）</span>
+          <span>
+            <button onclick="selectAllTypes()">全</button>
+            <button onclick="clearTypes()">クリア</button>
+          </span>
+        </div>
+        <div class="chip-list" id="typeList"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">
+          <span>県・場所（複数可）</span>
+          <span>
+            <button onclick="selectAllPlaces()">全</button>
+            <button onclick="clearPlaces()">クリア</button>
+          </span>
+        </div>
+        <div class="chip-list" id="placeList"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">
+          <span>年（複数可）</span>
+          <span>
+            <button onclick="selectAllYears()">全</button>
+            <button onclick="clearYears()">クリア</button>
+          </span>
+        </div>
+        <div class="chip-list" id="yearList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script>
+    let points = [];
+    let places = [];
+    let types = [];
+    let years = [];
+
+    let selectedYears = new Set();
+    let selectedPlaces = new Set();
+    let selectedTypes = new Set();
+    let visitFilter = 'all';
+    let searchQ = '';
+
+    const map = L.map('map').setView([13.75, 100.5], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap', maxZoom: 19
+    }).addTo(map);
+
+    const markers = L.markerClusterGroup({
+      maxClusterRadius: 45,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      disableClusteringAtZoom: 15
+    });
+    map.addLayer(markers);
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function buildPopup(p) {
+      let html = '<div class="popup-content"><div class="popup-center">';
+      html += '<div class="name">' + escapeHtml(p.name) + '</div>';
+      if (p.tname) html += '<div class="tname">' + escapeHtml(p.tname) + '</div>';
+      html += '<div class="place">' + escapeHtml(p.place) + '</div>';
+      html += '<div><span class="popup-type">' + escapeHtml(p.type || p.item || '') + '</span>';
+      if (!p.v) html += '<span class="popup-unvisited">未訪問</span>';
+      html += '</div>';
+
+      // Thumbnail: map/yyyy/thumbs/  → fallback map/yyyy/picture/  → Google link
+      if (p.image) {
+        const yearFolder = p.year ? String(p.year) : 'unknown';
+        const thumbSrc = 'map/' + yearFolder + '/thumbs/' + p.image;
+        const fullSrc  = 'map/' + yearFolder + '/picture/' + p.image;
+        const href = p.link || fullSrc;
+        html += '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener">';
+        html += '<img class="popup-thumb" src="' + escapeHtml(thumbSrc) + '" alt="" '
+             + 'onerror="this.onerror=null; this.src=\'' + escapeHtml(fullSrc) + '\'; '
+             + 'this.onerror=function(){this.style.display=\'none\'; if(this.nextSibling) this.nextSibling.style.display=\'flex\';};" />';
+        html += '<div class="popup-thumb-placeholder" style="display:none;">📷 ' + escapeHtml(p.image) + '</div>';
+        html += '</a>';
+      } else if (p.link) {
+        html += '<a href="' + escapeHtml(p.link) + '" target="_blank" rel="noopener" class="popup-thumb-placeholder">📷 写真を見る</a>';
+      }
+
+      if (p.date) html += '<div class="date">' + escapeHtml(p.date) + '</div>';
+      html += '</div>';
+      if (p.des) html += '<div class="popup-des">' + escapeHtml(p.des) + '</div>';
+      const mapsUrl = 'https://www.google.com/maps?q=' + p.lat + ',' + p.lng;
+      html += '<div class="popup-gps"><a href="' + mapsUrl + '" target="_blank" rel="noopener">📍 '
+            + p.lat + ', ' + p.lng + ' → Google Maps</a></div></div>';
+      return html;
+    }
+
+    function createIcon(p) {
+      // Prefer category icon from icon/ folder
+      if (p.iconFile) {
+        const cls = p.v ? 'marker-icon' : 'marker-icon unvisited';
+        return L.divIcon({
+          className: '',
+          html: '<div class="' + cls + '" style="background-image:url(icon/' + p.iconFile + ')"></div>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          popupAnchor: [0, -14]
+        });
+      }
+      // fallback colored circle by type
+      const colors = {
+        '座像':'#ed8936', '立像':'#48bb78', '涅槃仏':'#4299e1', '高僧像':'#9f7aea',
+        '動物像':'#f56565', 'ガネーシャ':'#ed64a6', '王様':'#dd6b20',
+        'ナーガ・コブラ 他':'#38b2ac', '布袋・サンガッジイ':'#ecc94b'
+      };
+      const c = colors[p.type] || '#718096';
+      const border = p.v ? '2px solid #fff' : '2px dashed #e53e3e';
+      return L.divIcon({
+        className: '',
+        html: '<div style="width:14px;height:14px;border-radius:50%;background:' + c
+            + ';border:' + border + ';box-shadow:0 1px 3px rgba(0,0,0,.4)"></div>',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7]
+      });
+    }
+
+    function matchesFilter(p) {
+      if (visitFilter !== 'all' && String(p.v) !== visitFilter) return false;
+      if (selectedTypes.size > 0 && !selectedTypes.has(p.type)) return false;
+      if (selectedPlaces.size > 0 && !selectedPlaces.has(p.place)) return false;
+      if (selectedYears.size > 0 && (!p.year || !selectedYears.has(p.year))) return false;
+      if (searchQ) {
+        const hay = ((p.name||'') + ' ' + (p.tname||'') + ' ' + (p.des||'') + ' ' + (p.place||'') + ' ' + (p.type||'')).toLowerCase();
+        if (!hay.includes(searchQ)) return false;
+      }
+      return true;
+    }
+
+    function refreshMarkers() {
+      markers.clearLayers();
+      let count = 0;
+      points.forEach(p => {
+        if (!matchesFilter(p)) return;
+        count++;
+        const marker = L.marker([p.lat, p.lng], { icon: createIcon(p) });
+        marker.bindPopup(buildPopup(p), { maxWidth: 300, minWidth: 200 });
+        markers.addLayer(marker);
+      });
+      document.getElementById('count').textContent =
+        count.toLocaleString() + ' / ' + points.length.toLocaleString() + ' 地点';
+      if (count > 0 && (selectedYears.size || selectedPlaces.size || selectedTypes.size || visitFilter !== 'all' || searchQ)) {
+        try { map.fitBounds(markers.getBounds().pad(0.08)); } catch(e) {}
+      }
+    }
+
+    // Visit chips (single select)
+    document.querySelectorAll('#visitList .chip').forEach(el => {
+      el.onclick = () => {
+        document.querySelectorAll('#visitList .chip').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        visitFilter = el.dataset.v;
+        refreshMarkers();
+      };
+    });
+
+    function selectAllTypes() {
+      selectedTypes = new Set(types);
+      document.querySelectorAll('#typeList .chip').forEach(el => el.classList.add('selected'));
+      refreshMarkers();
+    }
+    function clearTypes() {
+      selectedTypes.clear();
+      document.querySelectorAll('#typeList .chip').forEach(el => el.classList.remove('selected'));
+      refreshMarkers();
+    }
+    function selectAllPlaces() {
+      selectedPlaces = new Set(places);
+      document.querySelectorAll('#placeList .chip').forEach(el => el.classList.add('selected'));
+      refreshMarkers();
+    }
+    function clearPlaces() {
+      selectedPlaces.clear();
+      document.querySelectorAll('#placeList .chip').forEach(el => el.classList.remove('selected'));
+      refreshMarkers();
+    }
+    function selectAllYears() {
+      selectedYears = new Set(years);
+      document.querySelectorAll('#yearList .chip').forEach(el => el.classList.add('selected'));
+      refreshMarkers();
+    }
+    function clearYears() {
+      selectedYears.clear();
+      document.querySelectorAll('#yearList .chip').forEach(el => el.classList.remove('selected'));
+      refreshMarkers();
+    }
+
+    document.getElementById('searchBox').addEventListener('input', e => {
+      searchQ = e.target.value.trim().toLowerCase();
+      refreshMarkers();
+    });
+
+    // Load data
+    fetch('statues_data.json')
+      .then(r => r.json())
+      .then(data => {
+        points = data.points;
+        places = data.places;
+        types  = data.types;
+        years  = data.years;
+
+        // Type chips (sorted by frequency)
+        const typeCount = {};
+        points.forEach(p => { typeCount[p.type] = (typeCount[p.type] || 0) + 1; });
+        const typeList = document.getElementById('typeList');
+        Object.entries(typeCount)
+          .sort((a,b) => b[1] - a[1])
+          .forEach(([t, c]) => {
+            const el = document.createElement('span');
+            el.className = 'chip type';
+            el.textContent = t + ' (' + c + ')';
+            el.onclick = () => {
+              if (selectedTypes.has(t)) { selectedTypes.delete(t); el.classList.remove('selected'); }
+              else { selectedTypes.add(t); el.classList.add('selected'); }
+              refreshMarkers();
+            };
+            typeList.appendChild(el);
+          });
+
+        // Place chips
+        const placeList = document.getElementById('placeList');
+        places.forEach(pl => {
+          const el = document.createElement('span');
+          el.className = 'chip';
+          el.textContent = pl;
+          el.onclick = () => {
+            if (selectedPlaces.has(pl)) { selectedPlaces.delete(pl); el.classList.remove('selected'); }
+            else { selectedPlaces.add(pl); el.classList.add('selected'); }
+            refreshMarkers();
+          };
+          placeList.appendChild(el);
+        });
+
+        // Year chips
+        const yearList = document.getElementById('yearList');
+        years.forEach(y => {
+          const el = document.createElement('span');
+          el.className = 'chip';
+          el.textContent = y;
+          el.onclick = () => {
+            if (selectedYears.has(y)) { selectedYears.delete(y); el.classList.remove('selected'); }
+            else { selectedYears.add(y); el.classList.add('selected'); }
+            refreshMarkers();
+          };
+          yearList.appendChild(el);
+        });
+
+        refreshMarkers();
+        map.fitBounds([[5.5, 97.3], [20.5, 105.7]]);
+      })
+      .catch(err => {
+        document.getElementById('count').textContent = 'データ読み込み失敗';
+        console.error(err);
+      });
+  </script>
+</body>
+</html>
