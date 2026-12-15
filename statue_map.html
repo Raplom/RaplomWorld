@@ -3,387 +3,497 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>タイの像マップ</title>
+  <title>タイの像マップ | Thai Statues Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; }
-    #map { height: 100%; width: 100%; }
-    .menu-btn {
-      position: absolute; top: 12px; right: 12px; z-index: 1100;
-      background: white; border: 1px solid #ccc; border-radius: 8px;
-      padding: 8px 14px; font-size: 13px; font-weight: 600;
-      color: #4a3728; text-decoration: none;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      background: #0f1419;
+      color: #e7e9ea;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    .menu-btn:hover { background: #f5f0e8; }
-    .control-panel {
-      position: absolute; top: 10px; left: 10px; z-index: 1000;
-      background: white; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.25);
-      width: 310px; max-height: calc(100vh - 20px); overflow: hidden;
-      display: flex; flex-direction: column;
+    header {
+      background: linear-gradient(135deg, #1a2332 0%, #0d3b2e 100%);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #2f3336;
+      flex-wrap: wrap;
+      z-index: 1000;
     }
-    .panel-header {
-      padding: 12px 14px 8px; border-bottom: 1px solid #eee; background: #f8f5f0;
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f0b429;
+      white-space: nowrap;
     }
-    .panel-header h3 { font-size: 15px; margin-bottom: 4px; }
-    .panel-header .count { font-size: 12px; color: #666; }
-    .panel-body { padding: 10px 14px; overflow-y: auto; flex: 1; }
-    .section { margin-bottom: 12px; }
-    .section-title {
-      font-size: 12px; font-weight: bold; color: #555; margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center;
+    header h1 span { color: #8b98a5; font-weight: 400; font-size: 0.8rem; }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      flex: 1;
     }
-    .section-title button {
-      font-size: 11px; padding: 2px 6px; border: 1px solid #ccc; border-radius: 4px;
-      background: #f0f0f0; cursor: pointer;
+    select, input[type="search"] {
+      background: #1e2732;
+      color: #e7e9ea;
+      border: 1px solid #38444d;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      min-width: 120px;
     }
-    .section-title button:hover { background: #e0e0e0; }
-    .chip-list { display: flex; flex-wrap: wrap; gap: 4px; max-height: 130px; overflow-y: auto; }
-    .chip {
-      font-size: 11px; padding: 3px 8px; border-radius: 12px;
-      background: #f0f0f0; border: 1px solid #ddd; cursor: pointer; user-select: none;
+    select:focus, input:focus { outline: none; border-color: #f0b429; }
+    .stats {
+      font-size: 0.8rem;
+      color: #8b98a5;
+      white-space: nowrap;
     }
-    .chip:hover { background: #e8e0d0; }
-    .chip.selected { background: #2a6a8a; color: white; border-color: #1a4a6a; }
-    .chip.type.selected { background: #c45c26; border-color: #a04820; }
-    .chip.visit.selected { background: #2f855a; border-color: #276749; }
-    .chip.visit.unvisited.selected { background: #c53030; border-color: #9b2c2c; }
-    .search-box {
-      width: 100%; padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px;
-      font-size: 13px; margin-bottom: 4px;
+    .stats strong { color: #f0b429; }
+    #map {
+      flex: 1;
+      width: 100%;
+      background: #15202b;
     }
-    .popup-content { max-width: 280px; font-size: 13px; line-height: 1.4; }
-    .popup-center { text-align: center; margin-bottom: 8px; }
-    .popup-center .name { font-weight: bold; font-size: 15px; }
-    .popup-center .tname { font-size: 12px; color: #555; margin-top: 2px; }
-    .popup-center .place { font-size: 12px; color: #666; margin-top: 4px; }
-    .popup-center .date { font-size: 12px; color: #333; margin-top: 6px; }
+    .legend {
+      position: absolute;
+      bottom: 24px;
+      right: 12px;
+      background: rgba(15, 20, 25, 0.94);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #38444d;
+      font-size: 0.78rem;
+      z-index: 1000;
+      max-height: 280px;
+      overflow-y: auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+      min-width: 160px;
+    }
+    .legend-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #f0b429;
+      font-size: 0.85rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 5px 0;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .legend-item:hover { background: rgba(240,180,41,0.15); color: #f0b429; }
+    .legend-item img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+    .dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.35);
+    }
+    .leaflet-popup-content-wrapper {
+      background: #1e2732;
+      color: #e7e9ea;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+    .leaflet-popup-tip { background: #1e2732; }
+    .leaflet-popup-content { margin: 12px 14px; min-width: 230px; }
+    .popup-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f0b429;
+      margin-bottom: 3px;
+    }
+    .popup-tname {
+      font-size: 0.88rem;
+      color: #8b98a5;
+      margin-bottom: 6px;
+    }
+    .popup-meta {
+      font-size: 0.8rem;
+      color: #a0aec0;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
     .popup-type {
-      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px;
-      background: #edf2f7; color: #2a6a8a; margin-top: 4px;
-    }
-    .popup-unvisited {
-      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px;
-      background: #fed7d7; color: #9b2c2c; margin-left: 4px;
-    }
-    .popup-thumb {
-      width: 240px; max-height: 180px; object-fit: cover; margin: 8px auto; display: block;
-      border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.2); cursor: pointer;
-    }
-    .popup-thumb-placeholder {
-      width: 240px; height: 100px; margin: 8px auto;
-      background: #f0e6d8; border-radius: 4px; display: flex; align-items: center; justify-content: center;
-      color: #6b4c2a; font-size: 12px; text-decoration: none; border: 1px solid #d4b896;
+      display: inline-block;
+      background: #2d3748;
+      color: #f0b429;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-right: 6px;
     }
     .popup-des {
-      text-align: left; margin: 8px 0; padding: 6px 8px;
-      background: #f7f7f7; border-radius: 4px; font-size: 12px; max-height: 90px; overflow-y: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin-top: 6px;
+      color: #cbd5e0;
+      max-height: 90px;
+      overflow-y: auto;
     }
-    .popup-gps { text-align: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid #ddd; font-size: 11px; }
-    .popup-gps a { color: #1a73e8; text-decoration: none; }
-    .leaflet-popup-content { margin: 10px 12px; }
-    .marker-icon {
-      width: 28px; height: 28px; border-radius: 50%;
-      border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
-      background: #2a6a8a center/cover no-repeat;
+    .popup-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: #63b3ed;
+      text-decoration: none;
+      font-size: 0.84rem;
     }
-    .marker-icon.unvisited {
-      border-style: dashed; border-color: #e53e3e; opacity: 0.85;
+    .popup-link:hover { text-decoration: underline; }
+    .badge-unvisited {
+      background: #742a2a;
+      color: #feb2b2;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+    .filter-btn {
+      background: #2d3748;
+      border: 1px solid #4a5568;
+      color: #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .filter-btn.active {
+      background: #f0b429;
+      color: #1a202c;
+      border-color: #f0b429;
+      font-weight: 600;
+    }
+    .filter-btn:hover { border-color: #f0b429; }
+    .menu-btn {
+      background: #2d3748;
+      border: 1px solid #4a5568;
+      color: #e2e8f0;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .menu-btn:hover { border-color: #f0b429; color: #f0b429; }
+    /* custom icon style */
+    .statue-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+    .statue-icon img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+    }
+    .statue-icon.unvisited img {
+      opacity: 0.55;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)) grayscale(30%);
     }
   </style>
 </head>
 <body>
-  <a class="menu-btn" href="index.html">☰ メニュー</a>
+  <header>
+    <h1>タイの像マップ <span>Thai Statues</span></h1>
+    <div class="controls">
+      <select id="typeFilter">
+        <option value="">すべての種類</option>
+      </select>
+      <select id="placeFilter">
+        <option value="">すべての県</option>
+      </select>
+      <button class="filter-btn active" id="btnAll" data-v="all">すべて</button>
+      <button class="filter-btn" id="btnVisited" data-v="1">訪問済</button>
+      <button class="filter-btn" id="btnUnvisited" data-v="0">未訪問</button>
+      <input type="search" id="searchBox" placeholder="名称・説明を検索...">
+      <a href="index.html" class="menu-btn">☰ メニュー</a>
+    </div>
+    <div class="stats" id="stats">読み込み中...</div>
+  </header>
   <div id="map"></div>
-  <div class="control-panel">
-    <div class="panel-header">
-      <h3>タイの像マップ</h3>
-      <div class="count" id="count">読み込み中...</div>
-    </div>
-    <div class="panel-body">
-      <div class="section">
-        <input type="search" class="search-box" id="searchBox" placeholder="名称・説明を検索...">
-      </div>
-      <div class="section">
-        <div class="section-title">
-          <span>訪問状態</span>
-        </div>
-        <div class="chip-list" id="visitList">
-          <span class="chip visit selected" data-v="all">すべて</span>
-          <span class="chip visit" data-v="1">訪問済</span>
-          <span class="chip visit unvisited" data-v="0">未訪問</span>
-        </div>
-      </div>
-      <div class="section">
-        <div class="section-title">
-          <span>像の種類（複数可）</span>
-          <span>
-            <button onclick="selectAllTypes()">全</button>
-            <button onclick="clearTypes()">クリア</button>
-          </span>
-        </div>
-        <div class="chip-list" id="typeList"></div>
-      </div>
-      <div class="section">
-        <div class="section-title">
-          <span>県・場所（複数可）</span>
-          <span>
-            <button onclick="selectAllPlaces()">全</button>
-            <button onclick="clearPlaces()">クリア</button>
-          </span>
-        </div>
-        <div class="chip-list" id="placeList"></div>
-      </div>
-      <div class="section">
-        <div class="section-title">
-          <span>年（複数可）</span>
-          <span>
-            <button onclick="selectAllYears()">全</button>
-            <button onclick="clearYears()">クリア</button>
-          </span>
-        </div>
-        <div class="chip-list" id="yearList"></div>
-      </div>
-    </div>
-  </div>
+  <div class="legend" id="legend"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script>
-    let points = [];
-    let places = [];
-    let types = [];
-    let years = [];
+    // ============================================================
+    // タイ・像 アイコン対応表（基本データ.xlsx「タイ・像」シート準拠）
+    // item → icon Name / 日本語名
+    // ============================================================
+    const ITEM_MAP = {
+      king: { icon: 'king.png', label: '王様' },
+      ta:   { icon: 'ta.png',   label: '立像' },
+      za:   { icon: 'za.png',   label: '座像' },
+      ne:   { icon: 'ne.png',   label: '涅槃仏' },
+      kw:   { icon: 'kw.png',   label: '観音' },
+      yu:   { icon: 'yu.png',   label: '天上天下唯我独尊' },
+      ho:   { icon: 'ho.png',   label: '布袋・サンガッジイ' },
+      sb:   { icon: 'sb.png',   label: '水尾聖娘' },
+      lp:   { icon: 'lp.png',   label: '高僧像' },
+      ss:   { icon: 'ss.png',   label: 'シバ神' },
+      ym:   { icon: 'ym.png',   label: 'ヤマ神' },
+      gru:  { icon: 'gru.png',  label: 'ガルーダ' },
+      ga:   { icon: 'ga.png',   label: 'ガネーシャ' },
+      er:   { icon: 'er.png',   label: 'エラワン' },
+      ya:   { icon: 'ya.png',   label: 'ヤック' },
+      na:   { icon: 'na.png',   label: 'ナーガ・コブラ 他' },
+      nb:   { icon: 'nb.png',   label: 'ナーガ仏' },
+      bra:  { icon: 'bra.png',  label: 'ブラフマー' },
+      rf:   { icon: 'rf.png',   label: 'ラーフ' },
+      ha:   { icon: 'ha.png',   label: 'ハヌマーン' },
+      mt:   { icon: 'mt.png',   label: 'メートラニ' },
+      nk:   { icon: 'nk.png',   label: 'ナン・クワック' },
+      mp:   { icon: 'mp.png',   label: 'メー・ポーソップ' },
+      nn:   { icon: 'nn.png',   label: 'ナン・ナーク' },
+      nm:   { icon: 'nm.png',   label: 'ナン・マイ' },
+      km:   { icon: 'km.png',   label: 'クマントーン' },
+      ak:   { icon: 'ak.png',   label: 'アイカイ' },
+      tt:   { icon: 'tt.png',   label: 'テープ・タンジャイ' },
+      pp:   { icon: 'pp.png',   label: 'プラ・ピッター' },
+      st:   { icon: 'st.png',   label: 'スントンプー' },
+      uk:   { icon: 'uk.png',   label: 'ウパクット' },
+      nh:   { icon: 'nh.png',   label: 'ハッサディーリン' },
+      me:   { icon: 'me.png',   label: 'メンシーフーハーター' },
+      tm:   { icon: 'tm.png',   label: 'トアモーム' },
+      ani:  { icon: 'ani.png',  label: '動物像' },
+      ko:   { icon: 'ko.png',   label: 'コンクリ像' },
+      sp:   { icon: 'sp.png',   label: '珍・物・他' }
+    };
 
-    let selectedYears = new Set();
-    let selectedPlaces = new Set();
-    let selectedTypes = new Set();
-    let visitFilter = 'all';
-    let searchQ = '';
+    // フォールバック色（アイコンが無い場合）
+    const TYPE_COLORS = {
+      '座像': '#f6ad55', '立像': '#68d391', '涅槃仏': '#63b3ed',
+      '高僧像': '#b794f4', '動物像': '#fc8181', 'ガネーシャ': '#f687b3',
+      'ナーガ・コブラ 他': '#4fd1c5', 'ナーガ仏': '#38b2ac',
+      '布袋・サンガッジイ': '#faf089', '王様': '#ed8936',
+      'エラワン': '#9f7aea', 'ラーフ': '#e53e3e',
+      'コンクリ像': '#a0aec0', 'ブラフマー': '#d69e2e',
+      'ヤック': '#c53030', '珍・物・他': '#718096'
+    };
+    const DEFAULT_COLOR = '#a0aec0';
 
-    const map = L.map('map').setView([13.75, 100.5], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap', maxZoom: 19
+    function getColor(type) {
+      return TYPE_COLORS[type] || DEFAULT_COLOR;
+    }
+
+    // Map setup
+    const map = L.map('map', {
+      center: [13.75, 100.5],
+      zoom: 6,
+      zoomControl: true
+    });
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
     }).addTo(map);
 
-    const markers = L.markerClusterGroup({
-      maxClusterRadius: 45,
+    let allData = [];
+    let markers = L.markerClusterGroup({
+      maxClusterRadius: 48,
       spiderfyOnMaxZoom: true,
       showCoverageOnHover: false,
-      disableClusteringAtZoom: 15
+      disableClusteringAtZoom: 14
     });
     map.addLayer(markers);
 
-    function escapeHtml(text) {
-      if (!text) return '';
-      return String(text)
-        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
+    let currentVisitFilter = 'all';
+    const iconCache = {};  // item → L.Icon
 
-    function buildPopup(p) {
-      let html = '<div class="popup-content"><div class="popup-center">';
-      html += '<div class="name">' + escapeHtml(p.name) + '</div>';
-      if (p.tname) html += '<div class="tname">' + escapeHtml(p.tname) + '</div>';
-      html += '<div class="place">' + escapeHtml(p.place) + '</div>';
-      html += '<div><span class="popup-type">' + escapeHtml(p.type || p.item || '') + '</span>';
-      if (!p.v) html += '<span class="popup-unvisited">未訪問</span>';
-      html += '</div>';
+    function getIcon(item, visited) {
+      const key = item + (visited ? '_v' : '_u');
+      if (iconCache[key]) return iconCache[key];
 
-      // Thumbnail: map/yyyy/thumbs/  → fallback map/yyyy/picture/  → Google link
-      if (p.image) {
-        const yearFolder = p.year ? String(p.year) : 'unknown';
-        const thumbSrc = 'map/' + yearFolder + '/thumbs/' + p.image;
-        const fullSrc  = 'map/' + yearFolder + '/picture/' + p.image;
-        const href = p.link || fullSrc;
-        html += '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener">';
-        html += '<img class="popup-thumb" src="' + escapeHtml(thumbSrc) + '" alt="" '
-             + 'onerror="this.onerror=null; this.src=\'' + escapeHtml(fullSrc) + '\'; '
-             + 'this.onerror=function(){this.style.display=\'none\'; if(this.nextSibling) this.nextSibling.style.display=\'flex\';};" />';
-        html += '<div class="popup-thumb-placeholder" style="display:none;">📷 ' + escapeHtml(p.image) + '</div>';
-        html += '</a>';
-      } else if (p.link) {
-        html += '<a href="' + escapeHtml(p.link) + '" target="_blank" rel="noopener" class="popup-thumb-placeholder">📷 写真を見る</a>';
-      }
-
-      if (p.date) html += '<div class="date">' + escapeHtml(p.date) + '</div>';
-      html += '</div>';
-      if (p.des) html += '<div class="popup-des">' + escapeHtml(p.des) + '</div>';
-      const mapsUrl = 'https://www.google.com/maps?q=' + p.lat + ',' + p.lng;
-      html += '<div class="popup-gps"><a href="' + mapsUrl + '" target="_blank" rel="noopener">📍 '
-            + p.lat + ', ' + p.lng + ' → Google Maps</a></div></div>';
-      return html;
-    }
-
-    function createIcon(p) {
-      // Prefer category icon from icon/ folder
-      if (p.iconFile) {
-        const cls = p.v ? 'marker-icon' : 'marker-icon unvisited';
-        return L.divIcon({
-          className: '',
-          html: '<div class="' + cls + '" style="background-image:url(icon/' + p.iconFile + ')"></div>',
+      const info = ITEM_MAP[item];
+      if (info) {
+        const icon = L.icon({
+          iconUrl: 'icon/' + info.icon,
           iconSize: [28, 28],
           iconAnchor: [14, 14],
-          popupAnchor: [0, -14]
+          popupAnchor: [0, -14],
+          className: 'statue-icon' + (visited ? '' : ' unvisited')
         });
+        // 画像が存在しない場合のフォールバックは onerror で対応しにくいので、
+        // 事前に存在する前提。無ければ色付き丸にフォールバックする簡易版。
+        iconCache[key] = icon;
+        return icon;
       }
-      // fallback colored circle by type
-      const colors = {
-        '座像':'#ed8936', '立像':'#48bb78', '涅槃仏':'#4299e1', '高僧像':'#9f7aea',
-        '動物像':'#f56565', 'ガネーシャ':'#ed64a6', '王様':'#dd6b20',
-        'ナーガ・コブラ 他':'#38b2ac', '布袋・サンガッジイ':'#ecc94b'
-      };
-      const c = colors[p.type] || '#718096';
-      const border = p.v ? '2px solid #fff' : '2px dashed #e53e3e';
-      return L.divIcon({
+
+      // フォールバック：色付き丸
+      const color = getColor(ITEM_MAP[item]?.label || item);
+      const opacity = visited ? 1 : 0.55;
+      const border = visited ? '2px solid #fff' : '2px dashed #feb2b2';
+      const divIcon = L.divIcon({
         className: '',
-        html: '<div style="width:14px;height:14px;border-radius:50%;background:' + c
-            + ';border:' + border + ';box-shadow:0 1px 3px rgba(0,0,0,.4)"></div>',
-        iconSize: [14, 14],
-        iconAnchor: [7, 7]
+        html: `<div style="
+          width:16px;height:16px;border-radius:50%;
+          background:${color};opacity:${opacity};
+          border:${border};
+          box-shadow:0 0 4px rgba(0,0,0,0.6);
+        "></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
       });
+      iconCache[key] = divIcon;
+      return divIcon;
     }
 
-    function matchesFilter(p) {
-      if (visitFilter !== 'all' && String(p.v) !== visitFilter) return false;
-      if (selectedTypes.size > 0 && !selectedTypes.has(p.type)) return false;
-      if (selectedPlaces.size > 0 && !selectedPlaces.has(p.place)) return false;
-      if (selectedYears.size > 0 && (!p.year || !selectedYears.has(p.year))) return false;
-      if (searchQ) {
-        const hay = ((p.name||'') + ' ' + (p.tname||'') + ' ' + (p.des||'') + ' ' + (p.place||'') + ' ' + (p.type||'')).toLowerCase();
-        if (!hay.includes(searchQ)) return false;
-      }
-      return true;
+    function makePopup(d) {
+      const typeLabel = d.type || (ITEM_MAP[d.item]?.label) || d.item || '—';
+      const typeBadge = `<span class="popup-type">${typeLabel}</span>`;
+      const visitBadge = d.v ? '' : '<span class="badge-unvisited">未訪問</span>';
+      const dateStr = d.date ? `📅 ${d.date}` : '';
+      const link = d.url
+        ? `<a class="popup-link" href="${d.url}" target="_blank" rel="noopener">Google Photos / Maps →</a>`
+        : '';
+      return `
+        <div class="popup-title">${d.name || '（名称なし）'}</div>
+        ${d.tname ? `<div class="popup-tname">${d.tname}</div>` : ''}
+        <div class="popup-meta">
+          ${typeBadge}${visitBadge}<br>
+          📍 ${d.place || '—'} ${dateStr}
+        </div>
+        ${d.des ? `<div class="popup-des">${d.des}</div>` : ''}
+        ${link}
+      `;
     }
 
-    function refreshMarkers() {
+    function renderMarkers(data) {
       markers.clearLayers();
-      let count = 0;
-      points.forEach(p => {
-        if (!matchesFilter(p)) return;
-        count++;
-        const marker = L.marker([p.lat, p.lng], { icon: createIcon(p) });
-        marker.bindPopup(buildPopup(p), { maxWidth: 300, minWidth: 200 });
-        markers.addLayer(marker);
+      data.forEach(d => {
+        if (!d.lat || !d.lng) return;
+        const m = L.marker([d.lat, d.lng], {
+          icon: getIcon(d.item, d.v)
+        });
+        m.bindPopup(makePopup(d), { maxWidth: 320 });
+        markers.addLayer(m);
       });
-      document.getElementById('count').textContent =
-        count.toLocaleString() + ' / ' + points.length.toLocaleString() + ' 地点';
-      if (count > 0 && (selectedYears.size || selectedPlaces.size || selectedTypes.size || visitFilter !== 'all' || searchQ)) {
-        try { map.fitBounds(markers.getBounds().pad(0.08)); } catch(e) {}
-      }
+      document.getElementById('stats').innerHTML =
+        `表示: <strong>${data.length}</strong> / ${allData.length} 件`;
     }
 
-    // Visit chips (single select)
-    document.querySelectorAll('#visitList .chip').forEach(el => {
-      el.onclick = () => {
-        document.querySelectorAll('#visitList .chip').forEach(c => c.classList.remove('selected'));
-        el.classList.add('selected');
-        visitFilter = el.dataset.v;
-        refreshMarkers();
-      };
-    });
+    function applyFilters() {
+      const typeVal = document.getElementById('typeFilter').value;
+      const placeVal = document.getElementById('placeFilter').value;
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
 
-    function selectAllTypes() {
-      selectedTypes = new Set(types);
-      document.querySelectorAll('#typeList .chip').forEach(el => el.classList.add('selected'));
-      refreshMarkers();
+      const filtered = allData.filter(d => {
+        if (currentVisitFilter !== 'all' && String(d.v) !== currentVisitFilter) return false;
+        if (typeVal && d.type !== typeVal && d.item !== typeVal) return false;
+        if (placeVal && d.place !== placeVal) return false;
+        if (q) {
+          const hay = (
+            (d.name || '') + ' ' +
+            (d.tname || '') + ' ' +
+            (d.des || '') + ' ' +
+            (d.place || '') + ' ' +
+            (d.type || '') + ' ' +
+            (d.item || '')
+          ).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      renderMarkers(filtered);
     }
-    function clearTypes() {
-      selectedTypes.clear();
-      document.querySelectorAll('#typeList .chip').forEach(el => el.classList.remove('selected'));
-      refreshMarkers();
-    }
-    function selectAllPlaces() {
-      selectedPlaces = new Set(places);
-      document.querySelectorAll('#placeList .chip').forEach(el => el.classList.add('selected'));
-      refreshMarkers();
-    }
-    function clearPlaces() {
-      selectedPlaces.clear();
-      document.querySelectorAll('#placeList .chip').forEach(el => el.classList.remove('selected'));
-      refreshMarkers();
-    }
-    function selectAllYears() {
-      selectedYears = new Set(years);
-      document.querySelectorAll('#yearList .chip').forEach(el => el.classList.add('selected'));
-      refreshMarkers();
-    }
-    function clearYears() {
-      selectedYears.clear();
-      document.querySelectorAll('#yearList .chip').forEach(el => el.classList.remove('selected'));
-      refreshMarkers();
-    }
-
-    document.getElementById('searchBox').addEventListener('input', e => {
-      searchQ = e.target.value.trim().toLowerCase();
-      refreshMarkers();
-    });
 
     // Load data
-    fetch('statues_data.json')
+    fetch('statues.json')
       .then(r => r.json())
       .then(data => {
-        points = data.points;
-        places = data.places;
-        types  = data.types;
-        years  = data.years;
+        allData = data;
 
-        // Type chips (sorted by frequency)
+        // type filter（type または item で集計）
         const typeCount = {};
-        points.forEach(p => { typeCount[p.type] = (typeCount[p.type] || 0) + 1; });
-        const typeList = document.getElementById('typeList');
+        data.forEach(d => {
+          const t = d.type || ITEM_MAP[d.item]?.label || d.item || 'その他';
+          typeCount[t] = (typeCount[t] || 0) + 1;
+        });
+        const typeSel = document.getElementById('typeFilter');
         Object.entries(typeCount)
-          .sort((a,b) => b[1] - a[1])
+          .sort((a, b) => b[1] - a[1])
           .forEach(([t, c]) => {
-            const el = document.createElement('span');
-            el.className = 'chip type';
-            el.textContent = t + ' (' + c + ')';
-            el.onclick = () => {
-              if (selectedTypes.has(t)) { selectedTypes.delete(t); el.classList.remove('selected'); }
-              else { selectedTypes.add(t); el.classList.add('selected'); }
-              refreshMarkers();
-            };
-            typeList.appendChild(el);
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = `${t} (${c})`;
+            typeSel.appendChild(opt);
           });
 
-        // Place chips
-        const placeList = document.getElementById('placeList');
-        places.forEach(pl => {
-          const el = document.createElement('span');
-          el.className = 'chip';
-          el.textContent = pl;
-          el.onclick = () => {
-            if (selectedPlaces.has(pl)) { selectedPlaces.delete(pl); el.classList.remove('selected'); }
-            else { selectedPlaces.add(pl); el.classList.add('selected'); }
-            refreshMarkers();
-          };
-          placeList.appendChild(el);
+        // place filter
+        const placeCount = {};
+        data.forEach(d => {
+          if (d.place) placeCount[d.place] = (placeCount[d.place] || 0) + 1;
         });
+        const placeSel = document.getElementById('placeFilter');
+        Object.entries(placeCount)
+          .sort((a, b) => b[1] - a[1])
+          .forEach(([p, c]) => {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = `${p} (${c})`;
+            placeSel.appendChild(opt);
+          });
 
-        // Year chips
-        const yearList = document.getElementById('yearList');
-        years.forEach(y => {
-          const el = document.createElement('span');
-          el.className = 'chip';
-          el.textContent = y;
-          el.onclick = () => {
-            if (selectedYears.has(y)) { selectedYears.delete(y); el.classList.remove('selected'); }
-            else { selectedYears.add(y); el.classList.add('selected'); }
-            refreshMarkers();
-          };
-          yearList.appendChild(el);
-        });
+        // Legend（上位種類＋アイコン表示）
+        const legend = document.getElementById('legend');
+        legend.innerHTML = '<div class="legend-title">主な種類</div>';
+        Object.entries(typeCount)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 14)
+          .forEach(([t, c]) => {
+            // type から item を逆引き
+            let iconFile = null;
+            for (const [k, v] of Object.entries(ITEM_MAP)) {
+              if (v.label === t) { iconFile = v.icon; break; }
+            }
+            const div = document.createElement('div');
+            div.className = 'legend-item';
+            if (iconFile) {
+              div.innerHTML = `<img src="icon/${iconFile}" alt="" onerror="this.style.display='none'">${t} <span style="color:#718096">(${c})</span>`;
+            } else {
+              div.innerHTML = `<span class="dot" style="background:${getColor(t)}"></span>${t} <span style="color:#718096">(${c})</span>`;
+            }
+            div.onclick = () => {
+              document.getElementById('typeFilter').value = t;
+              applyFilters();
+            };
+            legend.appendChild(div);
+          });
 
-        refreshMarkers();
-        map.fitBounds([[5.5, 97.3], [20.5, 105.7]]);
+        applyFilters();
       })
       .catch(err => {
-        document.getElementById('count').textContent = 'データ読み込み失敗';
+        document.getElementById('stats').textContent = 'データ読み込み失敗: ' + err;
         console.error(err);
       });
+
+    // Event listeners
+    document.getElementById('typeFilter').addEventListener('change', applyFilters);
+    document.getElementById('placeFilter').addEventListener('change', applyFilters);
+    document.getElementById('searchBox').addEventListener('input', applyFilters);
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentVisitFilter = btn.dataset.v;
+        applyFilters();
+      });
+    });
   </script>
 </body>
 </html>
